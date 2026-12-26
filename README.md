@@ -9,12 +9,6 @@ Playable circuit simulations of four Soviet and Ukrainian electronic keyboards. 
 | `em-25.html` | EM-25 (ЭМ-25), string synthesizer, 1980s |
 | `yunost-75.html` | Yunost-75 (Юность-75), transistor organ, 1970s |
 
-## Publish with GitHub Pages
-
-1. Put these files at the top level of a repository.
-2. In the repository, open Settings, then Pages.
-3. Under Build and deployment, choose "Deploy from a branch", then `main` and `/ (root)`, and save.
-
 ## Notes
 
 - MIDI needs Chrome or Edge. The on-screen and computer keys work in other current browsers.
