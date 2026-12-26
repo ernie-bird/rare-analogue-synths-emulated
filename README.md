@@ -1,6 +1,8 @@
-# Four rare synths, simulated from their schematics
+# Rare Analogue Synths
 
-Playable simulations of four Soviet and Ukrainian electronic keyboards. There are no samples in them and no ready-made oscillators or filters. Each page holds the original circuit as a list of parts and works out its voltages tens of thousands of times a second. One of those voltages goes to the speakers.
+Simulated from their schematics by [Ernie Bird](https://imerniebird.com). [Play them here](https://ernie-bird.github.io/soviet-synths-emulated/).
+
+Playable simulations of rare electronic keyboards. The first four come from Soviet and Ukrainian factories. There are no samples in them and no ready-made oscillators or filters. Each page holds the original circuit as a list of parts and works out its voltages tens of thousands of times a second. One of those voltages goes to the speakers.
 
 | Page | Instrument | Sound source |
 |---|---|---|
@@ -15,7 +17,7 @@ The EM-25 is the most versatile of the four to play. The Simona is the most comp
 
 Each page also has a schematic with the simulated current moving through it. Everything is plain JavaScript, one self-contained file per synth, and works offline.
 
-**Contents:** [One step of the simulation](#one-step-of-the-simulation) · [Transistors](#transistors) · [EM-25](#em-25-эм-25) · [Simona](#simona) · [EMI](#emi-эми) · [Yunost-75](#yunost-75-юность-75) · [Full and light](#full-and-light) · [The moving schematic](#the-moving-schematic) · [Playing, looping, recording](#playing-looping-recording) · [Accuracy](#accuracy) · [Code](#code) · [Credits](#credits)
+**Contents:** [One step of the simulation](#one-step-of-the-simulation) · [Transistors](#transistors) · [EM-25](#em-25-эм-25) · [Simona](#simona) · [EMI](#emi-эми) · [Yunost-75](#yunost-75-юность-75) · [Full and light](#full-and-light) · [The moving schematic](#the-moving-schematic) · [Playing, looping, recording](#playing-looping-recording) · [Accuracy](#accuracy) · [Code](#code) · [Credits](#credits) · [License](#license)
 
 ## One step of the simulation
 
@@ -299,7 +301,7 @@ Black parts are calculated, blue ones are simplified (white and pink in the Mode
 
 ## Playing, looping, recording
 
-**Keys and MIDI.** Mouse, touch, computer keys, or a MIDI keyboard in Chrome and Edge. The page recognizes the knobs, wheels and pedals of a controller as they move, and any of them can be assigned to any control. A knob that doesn't match the screen takes over gradually, without a jump. The four pages share the list of controllers, and each keeps its own assignments.
+**Keys and MIDI.** Mouse, touch, computer keys, or a MIDI keyboard in Chrome and Edge. The page recognizes the knobs, wheels and pedals of a controller as they move, and any of them can be assigned to any control. A knob that doesn't match the screen takes over gradually, without a jump. The pages share the list of controllers, and each keeps its own assignments.
 
 **Loops.** The loop recorder has 1 to 128 bars, eight meters, a tempo, a click, and layers that can be deleted one by one. It records which keys and knobs move, not the sound. The circuit plays them back live, so tempo, quantizing and sound can change afterwards. On the one-note synths all layers share the single voice.
 
@@ -342,3 +344,9 @@ Photos:
 - The 1965 Yunost: Vladimir Galin, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Exposure_of_outdated_musical_instruments.jpg), public domain, cropped
 
 In the Retro design the instruments keep their original colors. The case designs are new, and the project isn't affiliated with the makers.
+
+## License
+
+Copyright © 2026 Ernie Bird. The code is under the [MIT License](LICENSE): free to use, change and share, as long as the copyright notice stays with it.
+
+Two things are not covered by it: the demo loop, both as `em-25-demo.mp3` and as built into `em-25.html`, and the EM-25 photo. Both are © Ernie Bird, all rights reserved. The 1965 Yunost photo is in the public domain.

@@ -1,13 +1,16 @@
 <!DOCTYPE html>
+<!-- Rare Analogue Synths: Yunost-75
+     Copyright (c) 2026 Ernie Bird, https://imerniebird.com
+     MIT License, see the file LICENSE. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Yunost-75 with MIDI</title>
+<title>Yunost-75 | Rare Analogue Synths</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- the preview that appears when a link to this page is shared -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ernie-bird.github.io/soviet-synths-emulated/yunost-75.html">
-<meta property="og:title" content="Yunost-75 circuit simulator">
+<meta property="og:title" content="Yunost-75 | Rare Analogue Synths">
 <meta property="og:description" content="A Soviet transistor organ of the 1970s with wah, drum and brushes, simulated from its factory papers. Playable in the browser.">
 <meta property="og:image" content="https://ernie-bird.github.io/soviet-synths-emulated/social-preview.png">
 <meta property="og:image:width" content="1200">
@@ -97,8 +100,8 @@ body::before {
   background: repeating-linear-gradient(#0000 0 137px, var(--ink) 137px 139px);
 }
 /* Slanted lettering belongs to the drawing: titles, dimensions, the title block. Controls are upright. */
-h1, h2, h3, button, select, input[type=text], label, .sheets, .title-block, .dimension { font-family: var(--lettering); }
-h1, h2, h3, .sheets, .title-block, .dimension { font-style: italic; }
+h1, h2, h3, button, select, input[type=text], label, .title-block, .dimension { font-family: var(--lettering); }
+h1, h2, h3, .title-block, .dimension { font-style: italic; }
 .case h3 { font-style: normal; }
 h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.1; text-wrap: balance; }
 h1 { font-size: clamp(32px, 5vw, 54px); letter-spacing: .02em; }
@@ -139,13 +142,13 @@ input[type=range], progress { accent-color: var(--ink); }
 input[type=range] { touch-action: pan-y; }
 label { font-size: 18px; font-weight: 600; }
 
-/* the four sheets, at the top of every page */
-.sheets { display: flex; flex-wrap: wrap; margin: 0 0 22px; font-size: 19px; font-weight: 600; }
-.sheets a { padding: 7px 15px; border: 2px solid var(--ink); margin: 0 -2px -2px 0; text-decoration: none; }
-.sheets a[aria-current] { background: var(--ink); color: var(--light); }
 
 /* the switch, in the page's top left corner */
-.looks { position: absolute; top: -46px; left: calc(50% - 50vw + 12px); display: flex; gap: 12px; }
+.looks { position: absolute; top: -46px; right: calc(50% - 50vw + 12px); display: flex; gap: 12px; }
+.credit { margin-top: 18px; max-width: none; color: var(--soft); font-size: 15px; }
+/* the way back, across from the choice of design */
+.all-synths { position: absolute; top: -46px; left: calc(50% - 50vw + 12px); padding: 5px 12px; border: 2px solid var(--ink); background: var(--light); font: 600 16px/1.25 var(--lettering); text-decoration: none; }
+
 .looks span { display: flex; }
 .looks button { min-height: 34px; padding: 3px 12px; margin-right: -2px; border-width: 2px; font-size: 16px; }
 .in-modern { display: none; }
@@ -168,7 +171,7 @@ label { font-size: 18px; font-weight: 600; }
 .dimension i::before { left: 2px; border-width: 5px 14px 5px 0; border-right-color: var(--ink); }
 .dimension i::after { right: 2px; border-width: 5px 0 5px 14px; border-left-color: var(--ink); }
 
-/* what all four cases share */
+/* what all the cases share */
 .case { --ink: #1b1c1e; --light: #fbf9f1; --red: #c4281e; color-scheme: light; color: var(--on-case); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .case :focus-visible { outline-color: var(--on-case); }
 .under { margin-top: 26px; }
@@ -614,16 +617,16 @@ button:disabled { opacity: 0.45; cursor: default; }
 
 /* what the newer parts of the page look like in this design */
 :root { --part: #fff; --simplified: #f0a79d; --behavior: #948380; }
-.looks { position: absolute; top: 12px; left: 12px; z-index: 1; display: flex; gap: 12px; color: #fff; }
+.looks { position: absolute; top: 12px; right: 12px; z-index: 1; display: flex; gap: 12px; color: #fff; }
 .looks span { display: flex; gap: 6px; }
 .looks button { min-height: 34px; padding: 3px 12px; font-size: 14px; }
 .looks + * { padding-top: 66px; }
-.sheets { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 16px; font-size: 15px; }
-.sheets a[aria-current] { font-weight: 600; text-decoration: none; }
 .dimension, .title-block, .in-retro { display: none; }
 button small { font-weight: 400; }
 details + details { margin-top: 28px; }
 .original figure img { border-radius: 8px; }
+.all-synths { position: absolute; top: 12px; left: 12px; z-index: 1; padding: 5px 0; color: #fff; font-size: 15px; font-weight: 600; }
+.credit { font-size: 15px; }
 </style>
 
 <script id="looks">
@@ -697,12 +700,12 @@ addEventListener('pageshow', lookAgain);
 
 <!-- ======================== 2  PANEL ======================== -->
 <body>
+<a class="all-synths" href="index.html">← All synths</a>
 <div class="looks" role="group" aria-label="Look of the page">
   <span><button data-set="design" value="retro">Retro</button><button data-set="design" value="modern">Modern</button></span>
   <span id="modes"><button data-set="mode" value="light">Light</button><button data-set="mode" value="dark">Dark</button></span>
 </div>
 <section><div>
-  <nav class="sheets" aria-label="All sheets"><a href="index.html">Contents</a><a href="em-25.html">1. ЭМ-25</a><a href="simona.html">2. Simona</a><a href="emi.html">3. ЭМИ</a><a href="yunost-75.html" aria-current="page">4. Юность-75</a></nav>
   <h1>Yunost-75 circuit simulator</h1>
   <p>A 61-key Soviet transistor organ of the 1970s with vibrato, wah, drum and brushes, simulated from its factory papers. Choose a sound, then play a chord.</p>
 
@@ -1031,11 +1034,12 @@ addEventListener('pageshow', lookAgain);
     <dt>Made</dt><dd>probably from 1975</dd>
     <dt>Factory</dt><dd>instrument plant, Murom</dd>
     <dt>Designers</dt><dd>not known</dd>
-    <dt>Simulated</dt><dd>2026</dd>
+    <dt>Developed by</dt><dd><a href="https://imerniebird.com">Ernie&nbsp;Bird</a></dd>
     <dd class="name">Юность-75<small>transistor organ</small></dd>
-    <dd class="sheet">Sheet <b>4</b> of 4</dd>
-    <dd class="more">Simulated from the schematic</dd>
+    <dd class="sheet">Sheet <b>4</b></dd>
+    <dd class="more">Simulated from the schematic, 2026</dd>
   </dl>
+  <p class="credit">Rare Analogue Synths, developed by <a href="https://imerniebird.com">Ernie&nbsp;Bird</a>. © 2026, <a href="https://github.com/ernie-bird/soviet-synths-emulated/blob/main/LICENSE">MIT License</a>. <a href="https://github.com/ernie-bird/soviet-synths-emulated">Source code</a></p>
 </div></section>
 
 
@@ -2184,7 +2188,7 @@ addEventListener('beforeunload', event => { if (recording) event.preventDefault(
    Chrome and Edge can send this page alone to any output, such as BlackHole. They only show
    their list of outputs to pages that may use the microphone, so that has to be asked once. ---- */
 
-const OUTPUT = 'soviet-synths:output';                  // shared by all four pages
+const OUTPUT = 'soviet-synths:output';                  // shared by all pages
 let output = { id: '', name: '' };
 try { output = { ...output, ...JSON.parse(localStorage.getItem(OUTPUT)) }; } catch {}
 
@@ -3358,7 +3362,7 @@ showLoop();
    Any knob, slider, wheel or pedal of any MIDI keyboard can be found by moving it, and then given
    something to do. Keys above or below this synth's range can work its switches.
 
-     found     what has been found, shared by all four pages: { id, name, button }
+     found     what has been found, shared by all pages: { id, name, button }
                id is cc and a number, bend, touch, or key and a note number
      assigned  what each does on this page: { target, press }. press: each press flips it,
                instead of on past halfway ---- */

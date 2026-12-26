@@ -1,14 +1,17 @@
 <!DOCTYPE html>
+<!-- Rare Analogue Synths
+     Copyright (c) 2026 Ernie Bird, https://imerniebird.com
+     MIT License, see the file LICENSE. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Four rare synths from Soviet and Ukrainian factories</title>
+<title>Rare Analogue Synths, simulated from their schematics</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- the preview that appears when a link to this page is shared -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ernie-bird.github.io/soviet-synths-emulated/">
-<meta property="og:title" content="Four rare synths, playable in a browser">
-<meta property="og:description" content="EM-25, Simona, EMI and Yunost-75: keyboards from Soviet and Ukrainian factories, simulated from their schematics.">
+<meta property="og:title" content="Rare Analogue Synths">
+<meta property="og:description" content="Playable in the browser, simulated from their schematics by Ernie Bird. EM-25, Simona, EMI and Yunost-75.">
 <meta property="og:image" content="https://ernie-bird.github.io/soviet-synths-emulated/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -75,8 +78,8 @@ body::before {
   background: repeating-linear-gradient(#0000 0 137px, var(--ink) 137px 139px);
 }
 /* Slanted lettering belongs to the drawing: titles, dimensions, the title block. Controls are upright. */
-h1, h2, h3, button, select, input[type=text], label, .sheets, .title-block, .dimension { font-family: var(--lettering); }
-h1, h2, h3, .sheets, .title-block, .dimension { font-style: italic; }
+h1, h2, h3, button, select, input[type=text], label, .title-block, .dimension { font-family: var(--lettering); }
+h1, h2, h3, .title-block, .dimension { font-style: italic; }
 .case h3 { font-style: normal; }
 h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.1; text-wrap: balance; }
 h1 { font-size: clamp(32px, 5vw, 54px); letter-spacing: .02em; }
@@ -123,7 +126,10 @@ label { font-size: 18px; font-weight: 600; }
 .sheets a[aria-current] { background: var(--ink); color: var(--light); }
 
 /* the switch, in the page's top left corner */
-.looks { position: absolute; top: -46px; left: calc(50% - 50vw + 12px); display: flex; gap: 12px; }
+.looks { position: absolute; top: -46px; right: calc(50% - 50vw + 12px); display: flex; gap: 12px; }
+.by { margin-top: 4px; font: italic 500 clamp(20px, 2.6vw, 27px)/1.2 var(--lettering); }
+.credit { margin-top: 18px; max-width: none; color: var(--soft); font-size: 15px; }
+
 .looks span { display: flex; }
 .looks button { min-height: 34px; padding: 3px 12px; margin-right: -2px; border-width: 2px; font-size: 16px; }
 .in-modern { display: none; }
@@ -217,7 +223,7 @@ button:focus-visible { outline-offset: 3px; }
 #status { min-height: 1.5em; font-weight: 600; }
 
 /* the same cards as in the retro design, set as bands of color */
-.looks { position: absolute; top: 12px; left: 12px; display: flex; gap: 12px; }
+.looks { position: absolute; top: 12px; right: 12px; display: flex; gap: 12px; }
 .looks span { display: flex; gap: 6px; }
 .looks button { min-height: 34px; padding: 3px 12px; font-size: 14px; }
 button[aria-pressed=true] { background: #fff; color: #15181b; }
@@ -241,6 +247,9 @@ header section { padding-block: 0; }
 .listen p { flex: 1 1 260px; margin: 0; }
 .listen .track { flex: 0 0 100%; height: 6px; border-radius: 3px; background: #fff3; overflow: hidden; }
 .listen .track i { display: block; width: 0; height: 100%; background: #fff; }
+.credit { font-size: 15px; }
+.by a, .credit a { color: inherit; }
+.by { margin-top: 6px; font-size: 20px; }
 </style>
 
 <script id="looks">
@@ -317,8 +326,9 @@ addEventListener('pageshow', lookAgain);
   <span id="modes"><button data-set="mode" value="light">Light</button><button data-set="mode" value="dark">Dark</button></span>
 </div>
 <header><section><div>
-  <h1>Four rare synths, simulated from their schematics</h1>
-  <p>Keyboards from Soviet and Ukrainian factories. Each page calculates the original circuit in your browser as you play. Use a mouse, touch, computer keys or, in Chrome and Edge, a MIDI keyboard.</p>
+  <h1>Rare Analogue Synths</h1>
+  <p class="by">Simulated from their schematics by <a href="https://imerniebird.com">Ernie&nbsp;Bird</a></p>
+  <p>Each page calculates the original circuit in your browser as you play. Use a mouse, touch, computer keys or, in Chrome and Edge, a MIDI keyboard. The first four come from Soviet and Ukrainian factories.</p>
 </div></section></header>
 
 <main>
@@ -374,13 +384,14 @@ addEventListener('pageshow', lookAgain);
   <p>The instruments keep their original colors, but the case designs are new, and these pages aren’t affiliated with the makers.</p>
   <dl class="title-block">
     <dt>Made</dt><dd>1970s to 1990s</dd>
-    <dt>Factories</dt><dd>Soviet and Ukrainian</dd>
+    <dt>Origin</dt><dd>Soviet Union, Ukraine</dd>
     <dt>Code</dt><dd>plain JavaScript</dd>
-    <dt>Simulated</dt><dd>2026</dd>
-    <dd class="name">Four rare synths<small>contents</small></dd>
+    <dt>Developed by</dt><dd><a href="https://imerniebird.com">Ernie&nbsp;Bird</a></dd>
+    <dd class="name">Rare Analogue Synths<small>contents</small></dd>
     <dd class="sheet">Sheets <b>4</b></dd>
-    <dd class="more">Simulated from the schematics</dd>
+    <dd class="more">Simulated from the schematics, 2026</dd>
   </dl>
+  <p class="credit">Rare Analogue Synths, developed by <a href="https://imerniebird.com">Ernie&nbsp;Bird</a>. © 2026, <a href="https://github.com/ernie-bird/soviet-synths-emulated/blob/main/LICENSE">MIT License</a>. <a href="https://github.com/ernie-bird/soviet-synths-emulated">Source code</a></p>
 </div></section>
 
 
@@ -389,7 +400,7 @@ const $ = id => document.getElementById(id);
 const say = text => $('status').textContent = text;
 
 
-/* ---- THE FOUR DRAWINGS
+/* ---- THE DRAWINGS
    Each case is drawn around its keys, in the original's colors. Notes are MIDI numbers. ---- */
 
 const NAMES = ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G sharp', 'A', 'A sharp', 'B'];
@@ -455,7 +466,7 @@ function drawCase(svg) {
   svg.setAttribute('aria-label', `Drawing of the case with its ${notes.length} keys, ${nameOf(first)} to ${nameOf(last)}`);
 }
 
-// The modern look shows only the keys, all four on one scale, so the same note sits in the same place.
+// The modern look shows only the keys, all on one scale, so the same note sits in the same place.
 function drawKeys(svg) {
   const first = +svg.dataset.first, last = +svg.dataset.last, gray = +svg.dataset.gray || 0, key = 1200 / 36, height = 74;
   let whites = '', blacks = '', x = 0;
