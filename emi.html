@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>EMI with MIDI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--red:#0b5a60;--deep:#073c41;--ink:#0c1f21;--soft:#c9eceb;--sun:#f6bd16}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,"Golos Text",sans-serif;line-height:1.1;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(22px,3.4vw,32px)}p{margin:.6em 0;max-width:66ch}
+.band{padding:clamp(24px,4vw,52px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+button{font:600 16px/1.2 "Golos Text",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:2px solid currentColor;border-radius:8px;background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px #000}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{color:#fff}.top h1{font-size:clamp(30px,5vw,48px)}.top .lead{margin:.5em 0 22px}
+.case{background:linear-gradient(#ffcf3f,#eeb20c);color:#2b2003;border-radius:26px;padding:20px 22px 26px;box-shadow:inset 0 3px 0 #ffe594,inset 0 -9px 0 #b98503,0 14px 0 #052c30;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.panel{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center;margin-bottom:18px}
+.knob{position:relative;display:grid;justify-items:center;gap:6px;font-weight:600;font-size:15px}
+.knob b{width:68px;height:68px;border-radius:50%;background:radial-gradient(circle,#0f7078 0 54%,#073c41 56%);box-shadow:0 5px 0 #a87a05;transform:rotate(var(--r,0deg));position:relative}
+.knob b::after{content:"";position:absolute;left:31px;top:5px;width:6px;height:24px;border-radius:3px;background:#fff}
+.knob input{position:absolute;inset:0;width:100%;height:74px;margin:0;opacity:0;cursor:ns-resize;touch-action:none;writing-mode:vertical-lr;direction:rtl}
+.knob:focus-within b{outline:3px solid #000;outline-offset:3px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{border-color:#2b2003}.sw button[aria-pressed=true]{background:#073c41;border-color:#073c41;color:#fff}
+.play{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}.kn{display:grid;gap:16px}@media(max-width:560px){.play{grid-template-columns:minmax(0,1fr)}.kn{display:flex;gap:28px;justify-content:center;order:1}}
+.dots{flex:1 1 90px;min-height:70px;background:radial-gradient(circle,#6b4d03 3px,#0000 3.6px) 0 0/15px 15px}
+#note{font-weight:600;min-height:1.5em;margin:14px 0 0;font-variant-numeric:tabular-nums}
+.keys{position:relative;height:clamp(150px,22vw,225px);background:#2b2003;border-radius:8px;touch-action:none;overflow:hidden;cursor:pointer}
+.k{position:absolute;top:4px;border-radius:0 0 8px 8px}
+.w{bottom:4px;background:linear-gradient(#e4eceb,#fff 20%);box-shadow:inset 0 -8px 0 #c2cfce}
+.b{height:58%;z-index:1;background:linear-gradient(#11656c,#073c41 80%);box-shadow:inset 0 -8px 0 #1b818a,0 4px 5px #0006}
+.w.on{background:#bfe9e6;box-shadow:inset 0 -2px 0 #7bb}.b.on{background:#e0522d;box-shadow:inset 0 -3px 0 #a33b1c}
+.k i{position:absolute;inset:auto 0 14px;text-align:center;font:500 13px "Golos Text",sans-serif;color:#4c6263;pointer-events:none}.b i{color:#fff}
+.under{margin-top:32px}.oct{display:none}#msg{min-height:1.5em;margin:.7em 0 0}
+@media(max-width:560px){.oct{display:flex}.case{padding:16px 12px 22px;margin-inline:-6px;border-radius:20px}.k i,.dots{display:none}.keys{height:190px}}
+</style>
+<section class="band top"><div class="in">
+<p class="nav"><a href="index.html">← All four synths</a></p>
+<h1>EMI circuit simulator</h1>
+<p class="lead">Transistor-by-transistor simulation of the ЭМИ, a Soviet children’s one-note keyboard. The name is short for “electronic musical instrument”. One note sounds at a time: the highest key held.</p>
+<style>.nav{margin:0 0 14px;font-size:15px}.nav a{color:inherit;display:inline-block;padding:6px 0}.bar{display:grid;gap:10px;margin:18px 0}.bar .row,.bar span.row{align-items:center}.bar [hidden]{display:none!important}.bar .snd{font-weight:600;display:flex;gap:10px;align-items:center;max-width:100%}.bar select,.bar input[type=text]{font:600 15px/1.2 "Golos Text",system-ui,sans-serif;min-height:44px;padding:8px 12px;border-radius:8px;border:2px solid #fff;background:#fff;color:#111;max-width:100%;width:auto}.bar #patch{width:300px}.bar button{font-size:15px;padding:8px 14px}.bar p{min-height:1.5em;font-weight:600;margin:0}.bar form{background:#0003;border-radius:8px;padding:10px 12px}.under{margin-top:32px;align-items:center}</style>
+<div class="bar"><div class="row"><label class="snd">Sound <select id="patch"></select></label><button id="psave" aria-expanded="false">Save sound</button><button id="pdel" hidden>Delete</button><button id="pexp">Export</button><button id="pimp">Import</button><input id="pfile" type="file" accept=".json,application/json" hidden></div>
+<form id="pform" class="row" hidden><label class="snd">Name <input id="pname" type="text" maxlength="40" autocomplete="off"></label><button id="pok">Save</button><button type="button" id="pcan">Cancel</button></form>
+<div class="row"><button id="mgo" aria-pressed="false">Connect MIDI</button><span id="mopt" class="row" hidden><select id="mport" aria-label="MIDI input"></select><select id="mch" aria-label="MIDI channel"></select><button id="mdn" aria-label="Shift MIDI down an octave">Oct −</button><span id="mo">No shift</span><button id="mup" aria-label="Shift MIDI up an octave">Oct +</button><select id="mbr" aria-label="Pitch wheel range"><option value="2">Wheel ±2 semitones</option><option value="7">Wheel ±7 semitones</option><option value="12">Wheel ±1 octave</option></select><select id="k1" aria-label="Privia knob K1"></select><select id="k2" aria-label="Privia knob K2"></select></span></div>
+<p id="mstat" role="status">Click a key or Connect MIDI to turn the sound on.</p></div>
+<div class="case"><div class="panel"><div class="sw"><button id="power" aria-pressed="true">Power</button><button id="vib" aria-pressed="false">Vibrato</button><button id="tone" aria-pressed="false">Soft tone</button></div><div class="dots"></div></div>
+<div class="play"><div class="kn"><label class="knob"><b></b>Volume<input id="vol" type="range" min="0" max="1" step=".005"></label><label class="knob"><b></b>Tuning<input id="tune" type="range" min="0" max="1" step=".005"></label></div>
+<div class="keys" id="keys" role="application" aria-label="Keyboard, 24 keys from C to B. Play with the Z and Q rows of a computer keyboard."></div></div>
+<p id="note">Ready</p></div>
+<div class="row under"><button class="oct" id="oct" aria-pressed="false">Upper octave</button><button id="hold" aria-pressed="false">Hold note</button><button id="demo" aria-pressed="false">Play Shchedryk</button><button id="low" aria-pressed="false">Octave lower</button><button id="raw" aria-pressed="false">Without speaker</button></div>
+<p id="msg" role="status"></p></div></section>
+<style>
+.scope{background:#061e21;color:#fff}.tr{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:4px 22px;align-items:center;border-top:1px solid #1d474c;padding:12px 0}
+.tr b{display:block;font-weight:600}.tr span{font-size:15px;color:#b4d5d4}.tr canvas{width:100%;height:92px;display:block}
+@media(max-width:640px){.tr{grid-template-columns:minmax(0,1fr)}.tr canvas{height:76px}}
+</style>
+<section class="band scope"><div class="in"><h2>Watch the sound take shape</h2>
+<p>Four points in the circuit, in signal order, over the same 12 milliseconds.</p><div id="traces"></div></div></section>
+<style>.back{background:var(--sun)}.chart{display:flex;align-items:end;height:180px;gap:3px;margin-top:20px}.chart i{flex:1;background:var(--deep);border-radius:3px 3px 0 0}.ax{display:flex;justify-content:space-between;font-size:15px;margin-top:6px}</style>
+<section class="band back"><div class="in"><h2>Tuned one key at a time</h2>
+<p>The schematic marks the 23 key trimmers “xx” because each was adjusted individually. These are the total resistances that put every key in tune in this simulation, with the tuning knob centered.</p>
+<div class="chart" id="chart" role="img" aria-label="Total resistance for each key, falling from low to high notes"></div><div class="ax"><span id="a0"></span><span id="a1"></span></div></div></section>
+<style>.how{background:var(--deep);color:#fff}.how a{color:#fff}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 44px;margin-top:14px}.cols h3{margin:.8em 0 0;font-size:18px}.cols p{margin:.3em 0}</style>
+<section class="band how"><div class="in"><h2>What is real and what is estimated</h2><div class="cols">
+<div><h3>MIDI</h3><p>Notes C4 to B5 (60 to 83), or an octave down with Octave lower on. On a Casio Privia, K1 past halfway turns Soft tone on and K2 past halfway turns Vibrato on, whichever knob set is active; the menus change that. CC 7 or 11 sets volume. Velocity and sustain are ignored, because the original circuit has no equivalent. Pitch bend is an addition: it scales the oscillator’s timing capacitors.</p><h3>Saving sounds</h3><p>Save sound keeps every control under a name you choose, in this browser. Volume and tuning stay where you set them when you change sounds. The page also reopens with your last settings and Privia knob choices. Clearing browsing data erases all of it, so use Export for a backup or to move sounds to another computer.</p></div>
+<div><h3>From the schematic</h3><p>The two-transistor tone oscillator, vibrato oscillator, tone filter, volume stage and amplifier feedback use the printed part values. As you play higher, the gaps between pulses shrink much faster than the pulses do, which gives each register its own color.</p></div>
+<div><h3>Worked out</h3><p>The original octave isn’t documented. Middle C upward is the default, and the circuit also tunes cleanly an octave lower. Nine volts is assumed from similar instruments of the period with two 4.5-volt batteries.</p></div>
+<div><h3>Estimated</h3><p>Transistor gain, clipping, crossover distortion, the volume knob’s curve and the speaker’s response are typical figures. No recording of a real unit was available to compare with.</p></div></div>
+<p>Schematic: <a href="http://www.ruskeys.net/base/emi.php">Museum of Soviet Synthesizers</a>. This page has its own case design and isn’t affiliated with the maker.</p></div></section>
+<script>
+class Emi{
+  // Part values are from the schematic unless marked "est". Voltages are measured from the + rail (PNP circuit, so signs are flipped).
+  constructor(fs,os=8){this.fs=fs;this.os=os;this.h=1/(fs*os);
+    this.p={vol:.5,tune:.5,vib:0,tone:0,V:9,power:1};this.R=null;this.held=new Set();this.key=-1;this.rk=1e9;
+    this.B=false;this.u=8;this.w=-.1;this.sup=0;this.v18=9;this.v15=8;this.tp=0;this.x13=false;this.v14=0;this.v12=0;this.v10=0;this.xb=0;this.v11=0;this.vv=0;this.c=.1;this.tb=0;this.per=0;this.time=0;this.idle=0;this.y=0;this.up=true}
+  press(n){this.held.add(n);this.key=Math.max(...this.held)}
+  release(n){this.held.delete(n);this.key=this.held.size?Math.max(...this.held):-1}
+  // vibrato multivibrator Q11/Q13, then R52-C18
+  vibro(H){const V=Math.max(this.sup,.01);let c=V;
+    if(this.p.vib){this.tp+=H;if(this.tp>22e3*5e-6*Math.log((2*V-.4)/Math.max(V-.2,.01))){this.tp=0;this.x13=!this.x13}
+      c=this.x13?.1:V-(V-.1)*Math.exp(-this.tp/(2400*5e-6))}
+    this.v18+=H*(c-this.v18)/((1e4+(this.x13&&this.p.vib?0:2400))*5e-6)}
+  // tone multivibrator Q12/Q10: returns the mean Q10 collector voltage over h
+  osc(h){const V=Math.max(this.sup,.01),rb=1500+1e4*this.p.tune,C=.25e-6/(this.p.bend||1),rk=this.rk;let left=h,area=0,g=0;
+    while(left>1e-12&&g++<6){let t=left;
+      if(!this.B){ // Q10 on, Q12 held off by C13
+        const f=v=>((V-v)/rk-v/1e5+(this.v18-this.v15-v)/24e4)/C,v0=.1-this.w,k1=f(v0),v1=v0+t*f(v0+t*k1/2);
+        let hit=v1>=.2;if(hit)t=Math.min(left,Math.max(0,t*(.2-v0)/(v1-v0)));
+        const v=hit?.2:v1,i=(this.v18-this.v15-(v0+v)/2)/24e4;
+        this.u+=(V-.2-this.u)*(1-Math.exp(-t/(3300*C)));this.w=.1-v;this.v15+=t*i/1e-7;area+=.1*t;this.c=.1;this.vb=v;
+        if(hit){this.B=true;const n=this.time+h-left+t;this.per=n-this.tb;this.tb=n}
+      }else{      // Q12 on, Q10 held off by C8
+        const b0=.1-this.u,b1=V-(V-b0)*Math.exp(-t/(5600*C)),hit=b1>=.2;
+        if(hit)t=Math.min(left,5600*C*Math.log((V-b0)/Math.max(V-.2,.01)));
+        const b=hit?.2:b1,rp=1/(1/1500+1/rb),e=V*rp/1500,c0=this.w+.2,q=rp*C,k=Math.exp(-t/q),c1=e+(c0-e)*k;
+        area+=e*t+(c0-e)*q*(1-k);this.w=c1-.2;this.u=.1-b;this.v15+=t*(this.v18-this.v15-.2)/24e4/1e-7;this.c=c1;this.vb=.2;
+        if(hit)this.B=false}
+      left-=t}
+    this.time+=h;return area/h}
+  setKey(){if(this.key>=0)this.rk=this.R[this.key];else this.rk=1e9}
+  step(){const p=this.p,os=this.os,h=this.h;
+    if(this.key>=0)this.idle=0;else if(++this.idle>this.fs*1.5){this.sup=p.power?p.V:0;return 0}
+    this.sup+=((p.power?p.V:0)-this.sup)*(p.power?.002:.0006);const V=Math.max(this.sup,.01);
+    this.setKey();this.vibro(h*os);
+    this.vv+=(p.vol*p.vol-this.vv)*.004;const r=this.vv,Rs=4700*r*(1-r)+120,G=V/9;   // pot taper est
+    const Ri=84e3,L=2.8*G,D=3.1*G,out=v=>{const d=.1,x=v>d?v-d:v<-d?v+d:0;return x>0?L*Math.tanh(x/L):D*Math.tanh(x/D)}; // limits est
+    let acc=0;
+    for(let n=0;n<os;n++){
+      const s=this.osc(h);
+      // R40, tone capacitor C14, C12, emitter follower Q9
+      let a;if(p.tone){this.v14+=h*((s-this.v14)/51e4-(this.v14-this.v12)/Ri)/3300e-12;a=this.v14-this.v12}
+      else{a=(s-this.v12)*Ri/(51e4+Ri);this.v14=a+this.v12}
+      this.v12+=h*a/Ri/1e-6;
+      const w=a*r*.96;
+      // Q8 with R34 and feedback R35, complementary output pairs; solved for the base voltage
+      let lo=-3,hi=3,x=this.xb;const src=w-this.v10;let o=0;
+      for(let q=0;q<30;q++){o=out(-98*x);const f=(src-x)/Rs-x/2300-(x-o)/42e3;if(f>0)lo=x;else hi=x;
+        const dd=(out(-98*x-1e-4)-o)*1e4,df=-1/Rs-1/2300-1/42e3+98*dd/42e3;let nx=x-f/df;if(!(nx>lo&&nx<hi))nx=(lo+hi)/2;const e=nx-x;x=nx;if(e<1e-7&&e>-1e-7)break}
+      this.xb=x;o=out(-98*x);this.v10+=h*(src-x)/Rs/1e-6;
+      this.v11+=h*(o-this.v11)/(500e-6*8);this.y+=(o-this.v11-this.y)*.25;acc+=this.y;this.a=a}
+    return acc/os}
+}
+
+{
+const $=i=>document.getElementById(i),N=24,names='C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ');
+const TR={"60":[20762.4,19207.8,17762.9,16421.7,15178.7,14028.3,12965.3,11984.7,11081.5,10250.7,9487.5,8787.4,8145.8,7558.2,7020.6,6528.8,6079.3,5668.3,5292.7,4949.3,4635.3,4348.1,4085.2,3844.5],"48":[50942.7,47372.1,44040.7,40931.2,38028.1,35316.8,32784.6,30419.6,28211.2,26149.6,24226.2,22433,20762.4,19207.8,17762.9,16421.7,15178.7,14028.3,12965.3,11984.7,11081.5,10250.7,9487.5,8787.4]};
+const st={vol:.5,tune:.5,vib:0,tone:0,power:1,low:0,raw:0},F=()=>st.low?48:60;
+const nm=k=>names[k%12]+(Math.floor((k+F())/12)-1),black=k=>[1,3,6,8,10].includes(k%12);
+const params=()=>({vol:st.vol,tune:st.tune,vib:st.vib,tone:st.tone,power:st.power}),full=()=>({p:params(),R:TR[F()]});
+let hz=0;
+// ---------- audio: worklet if the frame allows it, else the same core on the main thread
+let ctx,send=()=>{},starting,wetG,dryG;const queue=[];
+class Runner{ // shared by both paths
+  constructor(fs,post){this.s=new Emi(fs,4);this.post=post;this.buf=null;this.wait=0;this.prev=true;this.gap=Math.round(fs*.05);this.len=Math.round(fs*.012)}
+  msg(m){if(m.p)Object.assign(this.s.p,m.p);if(m.R)this.s.R=m.R;if('on'in m)this.s.press(m.on);if('off'in m)this.s.release(m.off);if(m.clear){this.s.held.clear();this.s.key=-1}}
+  run(o){const s=this.s;for(let i=0;i<o.length;i++){const y=s.step();o[i]=y*.22;
+    if(this.buf){const n=this.n++;this.buf[0][n]=s.vb;this.buf[1][n]=s.c;this.buf[2][n]=s.a;this.buf[3][n]=y;if(this.n>=this.len){this.post({s:this.buf,hz:s.key>=0&&s.per?1/s.per:0});this.buf=null;this.wait=0}}
+    else if(s.key>=0&&++this.wait>this.gap&&((s.B&&!this.prev)||this.wait>this.gap*3)){this.n=0;this.buf=[0,1,2,3].map(()=>new Float32Array(this.len))}
+    this.prev=s.B}}
+}
+const got=d=>{scope=d.s;hz=hz&&Math.abs(d.hz/hz-1)<.05?hz*.8+d.hz*.2:d.hz;show()};
+async function start(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});ctx.resume();
+  const src=Emi.toString()+'\n'+Runner.toString()+`\nregisterProcessor('emi',class extends AudioWorkletProcessor{constructor(){super();this.r=new Runner(sampleRate,b=>this.port.postMessage(b));this.port.onmessage=e=>this.r.msg(e.data)}process(i,o){this.r.run(o[0][0]);return true}})`;
+  let node;
+  if(ctx.audioWorklet)for(const mk of[()=>URL.createObjectURL(new Blob([src],{type:'text/javascript'})),()=>'data:text/javascript;charset=utf-8,'+encodeURIComponent(src)]){
+    try{await ctx.audioWorklet.addModule(mk());node=new AudioWorkletNode(ctx,'emi',{numberOfInputs:0,outputChannelCount:[1]});node.port.onmessage=e=>got(e.data);send=m=>node.port.postMessage(m);break}catch(e){node=null}
+  }
+  if(!node){const r=new Runner(ctx.sampleRate,got);node=ctx.createScriptProcessor(1024,0,1);node.onaudioprocess=e=>r.run(e.outputBuffer.getChannelData(0));send=m=>r.msg(m);window.keep=node}
+  document.documentElement.dataset.audio=node.port?'worklet':'main';
+  // 1GD-40R oval speaker: typical response, estimated
+  const f=(type,fr,Q,g)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=fr;b.Q.value=Q;b.gain.value=g||0;return b};
+  const chain=[f('highpass',150,.8),f('peaking',2500,.9,3),f('lowpass',9000,.7)];
+  wetG=ctx.createGain();dryG=ctx.createGain();let p=node;for(const c of chain){p.connect(c);p=c}
+  p.connect(wetG).connect(ctx.destination);node.connect(dryG).connect(ctx.destination);
+  send(full());route();queue.splice(0).forEach(m=>send(m));
+}
+const route=()=>{if(wetG){wetG.gain.value=st.raw?0:1;dryG.gain.value=st.raw?.8:0}};
+const push=m=>{if(!ctx)starting=start().catch(e=>{$('msg').textContent='This browser blocked audio. Try tapping a key again.';ctx=null});
+  if(ctx&&ctx.state!=='running')ctx.resume();if(wetG)send(m);else queue.push(m)};
+addEventListener('pointerup',()=>ctx&&ctx.state!=='running'&&ctx.resume());
+// ---------- keyboard
+let lo=0,hi=N-1,upper=false,latched=-1,demoT=0;const src={},els=[];
+const K='KeyZ KeyS KeyX KeyD KeyC KeyV KeyG KeyB KeyH KeyN KeyJ KeyM Comma KeyL Period Semicolon Slash'.split(' '),
+ Q='KeyQ Digit2 KeyW Digit3 KeyE KeyR Digit5 KeyT Digit6 KeyY Digit7 KeyU'.split(' ');
+const code={};K.forEach((c,i)=>code[c]=i);Q.slice(0,12).forEach((c,i)=>code[c]=i+12);
+const cap={KeyI:'I',Comma:',',Period:'.',Semicolon:';',Slash:'/',Minus:'-',BracketLeft:'[',BracketRight:']'};
+const keyLab={};K.forEach((c,i)=>{if(i<12)keyLab[i]=c});Q.slice(0,12).forEach((c,i)=>keyLab[i+12]=c);
+const small=matchMedia('(max-width:560px)');
+function layout(){
+  [lo,hi]=small.matches?(upper?[12,23]:[0,12]):[0,23];
+  let whites=0;for(let k=lo;k<=hi;k++)if(!black(k))whites++;const u=100/whites;let x=0;$('keys').innerHTML='';els.length=0;
+  for(let k=lo;k<=hi;k++){const d=document.createElement('div'),b=black(k);d.className='k '+(b?'b':'w');d.dataset.k=k;
+    d.style.left=`calc(${b?x-u*.3:x}% + 1px)`;d.style.width=`calc(${b?u*.6:u}% - 2px)`;if(!b)x+=u;
+    const c=keyLab[k];if(c){const i=document.createElement('i');i.textContent=cap[c]||c.replace(/Key|Digit/,'');d.append(i)}
+    $('keys').append(d);els[k]=d}
+  paint();
+}
+const down=()=>Object.values(src).filter(k=>k>=0);
+function paint(){const d=down(),top=Math.max(-1,...d);els.forEach((e,k)=>e&&e.classList.toggle('on',d.includes(k)));
+  show()}
+function show(){const t=Math.max(-1,...down());if(t<0)hz=0;const c=hz?Math.round(1200*Math.log2(hz/440)-(t+F()-69)*100):0;
+  $('note').textContent=!st.power?'Off':t<0?'Ready':nm(t)+(hz&&Math.abs(c)<900?`, ${hz.toFixed(1)} Hz${c?`, ${Math.abs(c)} cents ${c>0?'sharp':'flat'}`:', in tune'}`:'')}
+function set(id,k){const o=src[id]??-1;if(o===k)return;src[id]=k;if(k<0)delete src[id];const d=down();
+  if(k>=0)push({on:k});if(o>=0&&!d.includes(o))push({off:o});paint()}
+const hold=()=>$('hold').getAttribute('aria-pressed')==='true';
+const at=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.dataset&&t.dataset.k!==undefined?+t.dataset.k:-1};
+const active=new Set();
+$('keys').addEventListener('pointerdown',e=>{e.preventDefault();stopDemo();const k=at(e);if(k<0)return;
+  if(hold()){set('latch',src.latch===k?-1:k);return}
+  active.add(e.pointerId);set('p'+e.pointerId,k)});
+addEventListener('pointermove',e=>{if(active.has(e.pointerId)){const k=at(e);if(k>=0)set('p'+e.pointerId,k)}});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(active.delete(e.pointerId))set('p'+e.pointerId,-1)});
+$('keys').addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(e.target.matches&&e.target.matches('input[type=text],select')||e.metaKey||e.ctrlKey||e.altKey||!(e.code in code))return;e.preventDefault();if(e.repeat)return;stopDemo();const k=code[e.code];if(hold())set('latch',src.latch===k?-1:k);else set(e.code,k)});
+addEventListener('keyup',e=>{if(e.code in src)set(e.code,-1)});
+const quiet=()=>{stopDemo();active.clear();for(const i of Object.keys(src))set(i,-1)};
+const unfocus=()=>{active.clear();for(const i of Object.keys(src))if(i[0]!=='#'&&i!=='latch'&&i!=='demo')set(i,-1)};
+addEventListener('blur',unfocus);document.addEventListener('visibilitychange',()=>document.hidden&&unfocus());
+const tog=(id,f)=>$(id).addEventListener('click',()=>{const v=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',v);f(v)});
+tog('hold',v=>{if(!v)set('latch',-1)});
+tog('raw',v=>{st.raw=v?1:0;route();sync();snap()});
+tog('low',v=>{st.low=v?1:0;hz=0;sync();if(ctx)push(full());snap()});
+for(const i of['vib','tone','power'])tog(i,v=>{st[i]=v?1:0;changed()});
+tog('oct',v=>{upper=v;layout()});
+// ---------- demo: the four-note motif, traditional, set by Mykola Leontovych (1916)
+function stopDemo(){if(demoT){clearTimeout(demoT);demoT=0;set('demo',-1);$('demo').setAttribute('aria-pressed',false)}}
+$('demo').addEventListener('click',()=>{if(demoT)return stopDemo();quiet();$('demo').setAttribute('aria-pressed',true);
+  const cell=[[82,2],[81,1],[82,1],[79,2]],seq=[0,0,0,0,-3,-3,-5,-5,0,0].flatMap(t=>cell.map(([n,d])=>[n+t-60,d]));let i=0;
+  const go=()=>{if(i>=seq.length)return stopDemo();const[k,d]=seq[i++];set('demo',k);demoT=setTimeout(()=>{set('demo',-1);demoT=setTimeout(go,28)},d*200-28)};demoT=1;go()});
+// ---------- controls
+const snap=()=>0;
+function sync(){if(BK)BK.note();for(const i of['vol','tune']){$(i).value=st[i];$(i).previousElementSibling;$(i).parentNode.querySelector('b').style.setProperty('--r',st[i]*280-140+'deg')}
+  for(const i of['vib','tone','power','low','raw'])$(i).setAttribute('aria-pressed',!!st[i]);
+  const t=TR[F()],kk=v=>(v/1000).toFixed(1)+' kΩ';$('chart').innerHTML=t.map(v=>`<i style="height:${v/t[0]*100}%"></i>`).join('');$('a0').textContent=nm(0)+', '+kk(t[0]);$('a1').textContent=nm(23)+', '+kk(t[23]);paint()}
+const changed=()=>{sync();if(ctx)push(full());snap()};
+for(const i of['vol','tune'])$(i).addEventListener('input',e=>{st[i]=+e.target.value;changed()});
+// ---------- saved sounds: kept in this browser, with export and import
+function Bank(o){
+  const KEY='soviet-synths:'+o.id,S=$('patch'),fac=o.groups.flatMap(g=>g[1]),R=o.range;let sel='0',mine='',gone=null,t=0,ready=false;
+  const clean=(v,all)=>{const r={};for(const k in R){const[a,b,f='']=R[k],x=v&&v[k];if((all||!f.includes('s'))&&typeof x==='number'&&isFinite(x))r[k]=f.includes('i')?Math.round(Math.min(b,Math.max(a,x))):Math.min(b,Math.max(a,x))}return r};
+  const label=n=>String(n??'').replace(/\s+/g,' ').trim().slice(0,40);
+  const read=()=>{let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}return{sounds:(Array.isArray(d.sounds)?d.sounds:[]).filter(s=>s&&label(s.name)&&s.v&&typeof s.v==='object').map(s=>({name:label(s.name),v:clean(s.v)})),last:d.last&&typeof d.last==='object'?d.last:null,midi:d.midi&&typeof d.midi==='object'?d.midi:{}}};
+  const write=f=>{const d=read();f(d);try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch(e){return false}};
+  const NO='This browser isn’t letting the page save. Use Export to keep your sound as a file.';
+  const find=n=>read().sounds.find(s=>s.name===n);
+  const val=id=>id[0]==='u'?find(id.slice(1))?.v:fac[+id]?.[1];
+  const menu=()=>{S.textContent='';const add=(l,a)=>{if(!a.length)return;const g=document.createElement('optgroup');g.label=l;for(const[v,n]of a){const p=document.createElement('option');p.value=v;p.textContent=n;g.append(p)}S.append(g)};
+    add('My sounds',read().sounds.map(s=>['u'+s.name,s.name]));let i=0;for(const[l,a]of o.groups)add(l,a.map(s=>[String(i++),s[0]]));
+    const p=document.createElement('option');p.value='x';p.hidden=true;p.textContent='Edited';S.append(p)};
+  const show=()=>{const v=val(sel),n=o.get(),same=!!v&&Object.keys(v).every(k=>!(k in R)||(R[k][2]||'').includes('s')||Math.abs(v[k]-n[k])<1e-6);
+    S.lastChild.textContent=(sel[0]==='u'?sel.slice(1):fac[+sel]?.[0]||'Sound')+' (edited)';S.value=same?sel:'x';$('pdel').hidden=!(sel[0]==='u'||gone);$('pdel').textContent=gone?'Undo delete':'Delete'};
+  const keep=()=>{t=0;write(d=>{d.last={v:clean(o.get(),true),sel}})};
+  const pick=id=>{const v=val(id);if(!v)return;gone=null;sel=id;o.put(id[0]==='u'?clean(v):v);show();if(ready&&!t)t=setTimeout(keep,300)};
+  S.addEventListener('change',()=>{if(S.value!=='x')pick(S.value);S.blur()});
+  const form=v=>{$('pform').hidden=!v;$('psave').setAttribute('aria-expanded',v);if(v){$('pname').value=sel[0]==='u'?sel.slice(1):'';word();$('pname').focus();$('pname').select()}};
+  const word=()=>$('pok').textContent=find(label($('pname').value))?'Replace':'Save';
+  $('psave').addEventListener('click',()=>form($('pform').hidden));$('pcan').addEventListener('click',()=>{form(false);$('psave').focus()});$('pname').addEventListener('input',word);
+  $('pname').addEventListener('keydown',e=>{if(e.key==='Escape'){form(false);$('psave').focus()}});
+  $('pform').addEventListener('submit',e=>{e.preventDefault();const n=label($('pname').value);if(!n)return o.say('Type a name for this sound first.');const v=clean(o.get());let had=false;
+    if(!write(d=>{const i=d.sounds.findIndex(s=>s.name===n);had=i>=0;had?d.sounds[i].v=v:d.sounds.push({name:n,v})})||!find(n))return o.say(NO);
+    gone=null;sel='u'+n;menu();show();keep();form(false);$('psave').focus();o.say(`${had?'Replaced':'Saved'} “${n}” in this browser.`)});
+  $('pdel').addEventListener('click',()=>{if(gone){const g=gone;write(d=>{if(!d.sounds.some(s=>s.name===g.name))d.sounds.push(g)});gone=null;sel='u'+g.name;menu();show();return o.say(`Restored “${g.name}”.`)}
+    const n=sel.slice(1);gone=find(n);write(d=>d.sounds=d.sounds.filter(s=>s.name!==n));sel='0';menu();show();o.say(`Deleted “${n}”.`)});
+  $('pexp').addEventListener('click',()=>{let s=read().sounds;const none=!s.length;if(none)s=[{name:'Current sound',v:clean(o.get())}];
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'soviet-synths',version:1,instruments:{[o.id]:s}},null,1)],{type:'application/json'}));a.download=o.id+'-sounds.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    o.say(none?'You have no saved sounds yet, so this file holds the current one.':`Exported ${s.length} sound${s.length>1?'s':''} to your Downloads folder.`)});
+  $('pimp').addEventListener('click',()=>$('pfile').click());
+  $('pfile').addEventListener('change',async()=>{const f=$('pfile').files[0];$('pfile').value='';if(!f)return;let j;try{if(f.size>2e6)throw 0;j=JSON.parse(await f.text())}catch(e){return o.say('That file couldn’t be read. Choose a .json file exported from these pages.')}
+    if(!j||j.format!=='soviet-synths'||!j.instruments||typeof j.instruments!=='object')return o.say('That file isn’t a sound file from these pages.');
+    const a=j.instruments[o.id];if(!Array.isArray(a)||!a.length)return o.say('That file has no sounds for this instrument. It holds: '+(Object.keys(j.instruments).filter(k=>Object.hasOwn(NAMES,k)).map(k=>NAMES[k]).join(', ')||'nothing')+'.');
+    let n=0,same=0,first='';const w=write(d=>{for(const s of a.slice(0,500)){const v=clean(s&&s.v),nm=label(s&&s.name);if(!nm||!Object.keys(v).length)continue;let m=nm,i=2,hit;while((hit=d.sounds.find(q=>q.name===m))&&JSON.stringify(hit.v)!==JSON.stringify(v))m=nm.slice(0,34)+` (${i++})`;if(hit){same++;continue}d.sounds.push({name:m,v});n++;first=first||m}});
+    if(!w)return o.say(NO);menu();if(first)pick('u'+first);else show();o.say(n?`Imported ${n} sound${n>1?'s':''}${same?`; ${same} you already had`:''}.`:same?'You already have every sound in that file.':'That file has no usable sounds.')});
+  addEventListener('storage',e=>{if(e.key===KEY){menu();show()}});addEventListener('pagehide',()=>{if(t){clearTimeout(t);keep()}});
+  const M=['k1','k2','mbr'].map($).concat($('mch'));
+  return{note(){if(!ready)return;show();if(!t)t=setTimeout(keep,300)},
+    start(){menu();const d=read();for(const e of M){const x=d.midi[e.id];if(x!==undefined&&[...e.options].some(q=>q.value===x)){e.value=x;e.dispatchEvent(new Event('change'))}e.addEventListener('change',()=>write(q=>q.midi[e.id]=e.value))}
+      if(d.last&&d.last.v){sel=String(d.last.sel??'0');if(!val(sel))sel='0';o.put({...(fac[0]?.[1]||{}),...clean(d.last.v,true)});show()}else pick('0');ready=true}};
+}
+const NAMES={'simona':'Simona','emi':'EMI','em-25':'EM-25','yunost-75':'Yunost-75'};
+let BK=null;
+const BASE=()=>F(),LB={vol:'Volume',tune:'Tuning',vib:'Vibrato',tone:'Soft tone'},SW=['vib','tone'],DK=['tone','vib'];
+// ---------- MIDI input (Web MIDI: Chrome or Edge on a Mac)
+let access=null,shift=0,port='all',chan=0,late=0;
+const live={},mm=t=>$('mstat').textContent=t;
+const clearMidi=()=>{for(const i of Object.keys(src))if(i[0]==='#')set(i,-1);for(const i in live)delete live[i]};
+const soon=()=>{if(!late)late=requestAnimationFrame(()=>{late=0;sync()})};
+const ctl=(k,v)=>{st[k]=v;push({p:params()});soon()};
+function onMidi(e){const[s,a,b=0]=e.data,type=s&240,ch=(s&15)+1;if(s>=240||chan&&ch!==chan)return;
+  const id='#'+ch+'.'+a;
+  if(type===144&&b){stopDemo();const k=a+shift*12-BASE();if(k>=0&&k<N){set(id,-1);set(id,k);mm('Playing '+nm(k))}else mm('That note is outside this synth’s range. Try the octave buttons.')}
+  else if(type===128||type===144)set(id,-1);
+  else if(type===224)push({p:{bend:Math.pow(2,((b<<7|a)-8192)/8192*(+$('mbr').value)/12)}});
+  else if(type===176){const v=b/127;if(a===120||a===123)clearMidi();else if(a===7||a===11)turn('vol',v,'Volume');else if(K1.has(a))turn($('k1').value,v,'K1');else if(K2.has(a))turn($('k2').value,v,'K2')}}
+// Casio Privia PX-S3000/S3100: messages sent by each knob across its knob sets
+const K1=new Set([74,73,76,78,5]),K2=new Set([71,72,77,1]);
+const turn=(n,v,w)=>{const x=SW.includes(n)?(v>=.5?1:0):n==='vol'?Math.max(v,.01):v;if(SW.includes(n)&&x===st[n])return;ctl(n,x);mm(`${w}: ${LB[n]} ${SW.includes(n)?(x?'on':'off'):Math.round(v*100)+'%'}`)};
+for(const n of[1,2])$('k'+n).innerHTML=Object.entries(LB).map(([k,t])=>`<option value="${k}">K${n}: ${t}</option>`).join('');$('k1').value=DK[0];$('k2').value=DK[1];
+function wire(){const list=[...access.inputs.values()],s=$('mport'),had=port;
+  s.innerHTML='<option value="all">All inputs</option>';for(const i of list){const o=document.createElement('option');o.value=i.id;o.textContent=i.name||'MIDI input';s.append(o)}
+  port=had==='all'||list.some(i=>i.id===had)?had:'all';s.value=port;
+  for(const i of list)i.onmidimessage=port==='all'||port===i.id?onMidi:null;
+  $('mopt').hidden=false;$('mgo').textContent='MIDI connected';$('mgo').setAttribute('aria-pressed',true);
+  mm(list.length?'Listening to '+(port==='all'?list.map(i=>i.name).join(', '):list.find(i=>i.id===port).name):'No MIDI inputs found yet. Plug in a keyboard or turn on the IAC Driver; it will appear here.')}
+$('mgo').addEventListener('click',async()=>{push({p:params()});if(access)return wire();
+  if(!navigator.requestMIDIAccess)return mm('This browser has no MIDI support. Open this file in Chrome or Edge.');
+  mm('Waiting for permission. Choose Allow if the browser asks.');
+  try{access=await navigator.requestMIDIAccess();let n=0;access.onstatechange=()=>{clearTimeout(n);n=setTimeout(()=>{clearMidi();wire()},150)};wire()}
+  catch(e){mm(e.name==='InvalidStateError'?'The computer’s MIDI system didn’t start. Quit and reopen the browser, then try again.':'MIDI access was blocked. Click the icon beside the address bar, allow MIDI, then reload.')}});
+$('mport').addEventListener('change',e=>{port=e.target.value;clearMidi();wire()});
+$('mch').innerHTML='<option value="0">All channels</option>'+Array.from({length:16},(_,i)=>`<option value="${i+1}">Channel ${i+1}</option>`).join('');
+$('mch').addEventListener('change',e=>{chan=+e.target.value;clearMidi()});
+const oct=d=>{shift=Math.max(-4,Math.min(4,shift+d));clearMidi();$('mo').textContent=shift?`${shift>0?'+':'−'}${Math.abs(shift)} octave${Math.abs(shift)>1?'s':''}`:'No shift'};
+$('mdn').addEventListener('click',()=>oct(-1));$('mup').addEventListener('click',()=>oct(1));
+// ---------- scope
+let scope=null,shown=null;
+const T=[['Oscillator base, Q12','The key’s resistance sets how fast it climbs back to the switching point',-9,1.5],['Oscillator output, Q10','A rounded pulse, thinner in the low notes',-.5,9],['After R40 and the tone filter','Cut to about a seventh, and dulled when Soft tone is on',0,0],['Amplifier output','Germanium output pairs driving the speaker',0,0]];
+$('traces').innerHTML=T.map(t=>`<div class="tr"><div><b>${t[0]}</b><span>${t[1]}</span></div><canvas></canvas></div>`).join('');
+const cv=[...document.querySelectorAll('.tr canvas')];
+// a real frame from the simulator, so the traces are there before the first note
+{let g1=null;const r=new Runner(44100,b=>g1=g1||b.s);r.msg(full());r.msg({on:9});const b=new Float32Array(512);for(let i=0;i<40&&i>=0;i++){r.run(b);if(i<20)g1=null}scope=g1}
+function draw(){if(scope&&scope!==shown||draw.force){const s=scope||shown;draw.force=0;shown=s;cv.forEach((c,i)=>{const d=Math.min(2,devicePixelRatio||1),W=c.clientWidth*d|0,H=c.clientHeight*d|0;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+  const g=c.getContext('2d'),a=s[i];let[,,lo,hi]=T[i];if(lo===hi){let m=.05;for(const v of a)m=Math.max(m,Math.abs(v));lo=-m*1.12;hi=m*1.12}
+  g.clearRect(0,0,W,H);g.strokeStyle='#4a2222';g.lineWidth=1;g.beginPath();for(let q=1;q<6;q++){g.moveTo(W*q/6,0);g.lineTo(W*q/6,H)}g.stroke();
+  g.strokeStyle=i===3?'#ff5a52':'#fff';g.lineWidth=2*d;g.lineJoin='round';g.beginPath();for(let n=0;n<a.length;n++){const x=n/(a.length-1)*W,y=H-(a[n]-lo)/(hi-lo)*H;n?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()})}
+  requestAnimationFrame(draw)}
+const ro=new ResizeObserver(()=>draw.force=1);cv.forEach(c=>ro.observe(c));
+small.addEventListener('change',()=>{quiet();layout()});
+const boot=d=>{if(d&&typeof d==='object')for(const k in st)if(typeof d[k]==='number')st[k]=d[k];layout();sync();draw()};
+boot(null);BK=Bank({id:'emi',range:{vol:[0,1,'s'],tune:[0,1,'s'],vib:[0,1,'i'],tone:[0,1,'i'],low:[0,1,'i'],raw:[0,1,'i']},groups:[['Starting points',[['Plain',{vib:0,tone:0,low:0,raw:0}],['Vibrato',{vib:1,tone:0,low:0,raw:0}],['Soft tone',{vib:0,tone:1,low:0,raw:0}],['Soft tone with vibrato',{vib:1,tone:1,low:0,raw:0}],['Low and soft',{vib:0,tone:1,low:1,raw:0}]]]],get:()=>({...st}),put:v=>{Object.assign(st,v);hz=0;route();changed()},say:mm});BK.start();
+}
+</script></body></html>
