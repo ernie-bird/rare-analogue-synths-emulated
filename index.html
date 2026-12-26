@@ -1,42 +1,556 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Four rare synths from Soviet and Ukrainian factories</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Four rare electronic keyboards simulated from their schematics, playable in the browser with mouse, touch, computer keys or MIDI.">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Four rare synths from Soviet and Ukrainian factories</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Four rare electronic keyboards simulated from their schematics, playable in the browser with mouse, touch, computer keys or MIDI.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Advent+Pro:ital,wght@0,500;0,600;1,500;1,600&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap">
+<!-- one letter: the capital I in Advent Pro looks like a 1 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Semi+Condensed:ital,wght@0,500;0,600;1,500;1,600&display=swap&text=I">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
-<style>
-:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
-body{margin:0;background:#15181b;color:#fff;font:17px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Unbounded,"Golos Text",sans-serif;line-height:1.1;margin:0;text-wrap:balance}h1{font-size:clamp(28px,4.6vw,50px);max-width:20ch}h2{font-size:clamp(23px,3.2vw,34px)}p{margin:.5em 0;max-width:62ch}
-.in{max-width:1240px;margin:auto;padding-inline:max(3vw,16px)}header{padding:clamp(28px,5vw,64px) 0 clamp(20px,3vw,36px)}
-.s{display:block;color:#fff;text-decoration:none;padding:clamp(20px,2.6vw,32px) 0}.s .top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
-.s .go{font-weight:600;border-bottom:2px solid currentColor}.s:hover .go{border-width:4px;margin-bottom:-2px}.s svg{display:block;width:100%;height:auto;margin-top:16px}
-.a{background:#c81e23}.b{background:#0b5a60}.c{background:#2b1236}.d{background:#18366f}
-:focus-visible{outline:3px solid #ffc94d;outline-offset:-5px}button:focus-visible{outline-offset:3px}
-.ft{padding-block:clamp(24px,4vw,48px)}.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}button{font:600 16px/1.2 "Golos Text",system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid #fff;background:none;color:#fff;cursor:pointer}#say{min-height:1.5em;font-weight:600}
-</style></head><body>
-<header class="in"><h1>Four rare synths, simulated from their schematics</h1><p>Keyboards from Soviet and Ukrainian factories, rebuilt as circuits that run in your browser. Play with a mouse, touch, computer keys or, in Chrome and Edge, a MIDI keyboard.</p></header>
+<style id="retro">
+/* The page is an engineering drawing: black ink on paper, one red, a frame and a title block.
+   Only the instrument itself is in color. */
+:root {
+  color-scheme: light;
+  --paper: #f3efe2;
+  --light: #fbf9f1;
+  --ink: #1b1c1e;
+  --soft: #56554f;
+  --faint: #cfc9b8;
+  --red: #c4281e;
+  --frame: #1b1c1e;                     /* the outline of the instruments */
+  --moved: #ffe9a8;
+  /* the schematic, as in COLORS */
+  --part: #1b1c1e; --simplified: #2458b8; --behavior: #a39d8e;
+  --low: #1c8a52; --zero: #6b6d72; --high: #b86a00;
+  --lettering: "Sofia Sans Semi Condensed", "Advent Pro", "Arial Narrow", system-ui, sans-serif;
+}
+/* dark: a blueprint. The instruments keep their colors. */
+:root[data-mode=dark] {
+  color-scheme: dark;
+  --paper: #14213d;
+  --light: #1b2b4e;
+  --ink: #e9e6da;
+  --soft: #b3bccf;
+  --faint: #3a4b70;
+  --red: #ff7a66;
+  --frame: #e9e6da;
+  --moved: #54481f;
+  --part: #e9e6da; --simplified: #8fb8ff; --behavior: #73819f;
+  --low: #5ad796; --zero: #8c96af; --high: #ffbe50;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { background: var(--paper); overflow-x: clip; }
+body {
+  position: relative;
+  width: min(1400px, 100% - 80px);
+  margin: 58px auto 22px;
+  border: 4px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.55 "PT Sans", system-ui, sans-serif;
+}
+/* the empty boxes that every such drawing has down its left edge */
+body::before {
+  content: "";
+  position: absolute;
+  right: calc(100% + 4px);
+  bottom: -4px;
+  width: 28px;
+  height: 560px;
+  border: 2px solid var(--ink);
+  border-right: 0;
+  background: repeating-linear-gradient(#0000 0 137px, var(--ink) 137px 139px);
+}
+/* Slanted lettering belongs to the drawing: titles, dimensions, the title block. Controls are upright. */
+h1, h2, h3, button, select, input[type=text], label, .sheets, .title-block, .dimension { font-family: var(--lettering); }
+h1, h2, h3, .sheets, .title-block, .dimension { font-style: italic; }
+.case h3 { font-style: normal; }
+h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.1; text-wrap: balance; }
+h1 { font-size: clamp(32px, 5vw, 54px); letter-spacing: .02em; }
+h2 { font-size: clamp(25px, 3.2vw, 34px); }
+h3 { font-size: 22px; }
+p  { margin: .6em 0; max-width: 68ch; }
+a  { color: inherit; text-underline-offset: 3px; }
+a:hover { color: var(--red); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+
+section { padding: clamp(20px, 3vw, 38px) max(2.6vw, 14px); }
+section + section { border-top: 3px solid var(--ink); }
+section > div { max-width: 1240px; margin: auto; }
+summary { cursor: pointer; font-size: clamp(16px, 2.4vw, 22px); }
+summary h2 { display: inline; margin-left: .2em; }
+details + details { margin-top: 26px; padding-top: 24px; border-top: 2px solid var(--ink); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+button, select, input[type=text] {
+  min-height: 44px;
+  padding: 7px 15px;
+  border: 2.5px solid var(--ink);
+  border-radius: 0;
+  background: var(--light);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--red); color: var(--red); }
+button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--light); }
+button:disabled { opacity: .4; cursor: default; }
+button small { font-size: 15px; font-weight: 500; }
+select, input[type=text] { max-width: 100%; }
+input[type=range], progress { accent-color: var(--ink); }
+input[type=range] { touch-action: pan-y; }
+label { font-size: 18px; font-weight: 600; }
+
+/* the four sheets, at the top of every page */
+.sheets { display: flex; flex-wrap: wrap; margin: 0 0 22px; font-size: 19px; font-weight: 600; }
+.sheets a { padding: 7px 15px; border: 2px solid var(--ink); margin: 0 -2px -2px 0; text-decoration: none; }
+.sheets a[aria-current] { background: var(--ink); color: var(--light); }
+
+/* the switch, in the page's top left corner */
+.looks { position: absolute; top: -46px; left: calc(50% - 50vw + 12px); display: flex; gap: 12px; }
+.looks span { display: flex; }
+.looks button { min-height: 34px; padding: 3px 12px; margin-right: -2px; border-width: 2px; font-size: 16px; }
+.in-modern { display: none; }
+
+/* title block, bottom right as on the real thing */
+.title-block { display: grid; grid-template-columns: 7.2em minmax(0, 1fr) minmax(0, 1.5fr) 7em; width: min(100%, 720px); margin: 34px 0 0 auto; border: 3px solid var(--ink); font-size: 18px; font-weight: 500; line-height: 1.25; }
+.title-block > * { margin: 0; padding: 7px 11px; border: solid var(--ink); border-width: 0 0 2px 2px; }
+.title-block dt { grid-column: 1; border-left: 0; }
+.title-block dd { grid-column: 2; font-weight: 600; }
+.title-block dt:nth-of-type(4), .title-block dd:nth-of-type(4) { border-bottom: 0; }
+.title-block .name { grid-area: 1 / 3 / 4 / 4; display: grid; place-content: center; border-width: 0 0 3px 3px; font-size: 40px; font-weight: 600; line-height: 1.05; text-align: center; }
+.title-block .name small { font-size: 19px; font-weight: 500; }
+.title-block .sheet { grid-area: 1 / 4 / 4 / 5; display: grid; place-content: center; border-width: 0 0 3px 2px; text-align: center; }
+.title-block .sheet b { font-size: 34px; }
+.title-block .more { grid-area: 4 / 3 / 5 / 5; border-width: 0 0 0 3px; }
+
+@media (max-width: 720px) {
+  body { width: auto; margin: 54px 8px 8px; border-width: 3px; }
+  body::before { display: none; }
+  .case { margin-inline: -4px; }
+  .trace { grid-template-columns: minmax(0, 1fr); }
+  .trace canvas { height: 74px; }
+  .title-block { grid-template-columns: 6em minmax(0, 1fr) minmax(0, 1fr); font-size: 16px; }
+  .title-block .name { grid-area: 1 / 3 / 4 / 4; font-size: 27px; }
+  .title-block .name small { font-size: 15px; }
+  .title-block .sheet { grid-area: 4 / 3 / 5 / 4; display: block; border-width: 0 0 0 3px; }
+  .title-block .sheet b { font-size: inherit; }
+  .title-block .more { grid-area: 5 / 1 / 6 / 4; border-width: 3px 0 0; }
+}
+
+/* one drawing for each synth */
+.synth { display: block; padding: clamp(20px, 3vw, 34px) max(2.6vw, 14px); border-top: 3px solid var(--ink); text-decoration: none; }
+.synth:hover { background: var(--light); color: inherit; }
+.synth > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 14px 40px; align-items: center; max-width: 1240px; margin: auto; }
+.synth .play { display: inline-block; margin-top: 8px; padding: 7px 15px; border: 2.5px solid var(--ink); font: 600 18px var(--lettering); }
+.synth:hover .play { border-color: var(--red); color: var(--red); }
+.synth svg { display: block; width: 100%; height: auto; }
+#status { min-height: 1.5em; font-weight: 700; }
+@media (max-width: 720px) { .synth > div { grid-template-columns: minmax(0, 1fr); } }
+
+/* the recording under the EM-25 */
+.listen { padding: 0 max(2.6vw, 14px) clamp(20px, 3vw, 34px); }
+.listen > div { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; max-width: 1240px; margin: auto; }
+.listen p { flex: 1 1 260px; margin: 0; }
+.listen .track { flex: 0 0 100%; height: 9px; border: 2px solid var(--ink); }
+.listen .track i { display: block; width: 0; height: 100%; background: var(--red); }
+</style>
+
+<!-- the earlier design -->
+<style id="modern" media="not all">
+:root { color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: #15181b;
+  color: #fff;
+  font: 17px/1.5 "Golos Text", system-ui, sans-serif;
+  overflow-x: clip;
+}
+h1, h2 { margin: 0; font-family: Unbounded, "Golos Text", sans-serif; line-height: 1.1; text-wrap: balance; }
+h1 { max-width: 20ch; font-size: clamp(28px, 4.6vw, 50px); }
+h2 { font-size: clamp(23px, 3.2vw, 34px); }
+p  { max-width: 62ch; margin: .5em 0; }
+:focus-visible { outline: 3px solid #ffc94d; outline-offset: -5px; }
+.inside { max-width: 1240px; margin: auto; padding-inline: max(3vw, 16px); }
+header { padding-block: clamp(28px, 5vw, 64px) clamp(20px, 3vw, 36px); }
+
+.synth { display: block; padding: clamp(20px, 2.6vw, 32px) 0; color: #fff; text-decoration: none; }
+.red    { background: #c81e23; }
+.teal   { background: #0b5a60; }
+.violet { background: #2b1236; }
+.blue   { background: #18366f; }
+.title { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; justify-content: space-between; }
+.title span { font-weight: 600; border-bottom: 2px solid currentColor; }
+.synth:hover .title span { margin-bottom: -2px; border-width: 4px; }
+svg { display: block; width: 100%; height: auto; margin-top: 16px; }
+
+.backup { padding-block: clamp(24px, 4vw, 48px); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  background: none;
+  color: #fff;
+  font: 600 16px/1.2 "Golos Text", system-ui, sans-serif;
+  cursor: pointer;
+}
+button:focus-visible { outline-offset: 3px; }
+#status { min-height: 1.5em; font-weight: 600; }
+
+/* the same cards as in the retro design, set as bands of color */
+.looks { position: absolute; top: 12px; left: 12px; display: flex; gap: 12px; }
+.looks span { display: flex; gap: 6px; }
+.looks button { min-height: 34px; padding: 3px 12px; font-size: 14px; }
+button[aria-pressed=true] { background: #fff; color: #15181b; }
+.title-block, .in-retro { display: none; }
+section { padding: clamp(24px, 4vw, 48px) max(3vw, 16px); }
+section > div, .synth > div { max-width: 1240px; margin: auto; }
+header { padding-top: 62px; }
+header section { padding-block: 0; }
+[hidden] { display: none !important; }
+.synth { padding-inline: max(3vw, 16px); }
+.synth > div { position: relative; }
+.synth .play { position: absolute; top: 6px; right: 0; border-bottom: 2px solid; font-weight: 600; }
+.synth:hover .play { margin-bottom: -2px; border-width: 4px; }
+.synth[href^=simona] { background: #c81e23; }
+.synth[href^=emi] { background: #0b5a60; }
+.synth[href^=em-25] { background: #2b1236; }
+.synth[href^=yunost] { background: #18366f; }
+@media (max-width: 640px) { .synth .play { position: static; } }
+.listen { padding: 0 max(3vw, 16px) clamp(20px, 2.6vw, 32px); background: #2b1236; }
+.listen > div { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; max-width: 1240px; margin: auto; }
+.listen p { flex: 1 1 260px; margin: 0; }
+.listen .track { flex: 0 0 100%; height: 6px; border-radius: 3px; background: #fff3; overflow: hidden; }
+.listen .track i { display: block; width: 0; height: 100%; background: #fff; }
+</style>
+
+<script id="looks">
+/* The look of the page: retro, light or dark, or modern. One choice for all five pages, kept in this
+   browser. This runs before anything is drawn, so the page never flashes in the wrong one. */
+
+// What the canvases draw with; the rest is in the two styles above.
+const PALETTES = {
+  light: {
+    part: '#1b1c1e', simplified: '#2458b8', behavior: '#a39d8e', text: '#3b3b3a', ground: '#77736a',
+    zero: [107, 109, 114], high: [184, 106, 0], low: [28, 138, 82], off: '#c9c3b3',
+    glow: [222, 46, 34, 0.75], current: '#1b1c1e', traveller: '#ffc800', chosen: '#ffd54a', inside: '#fbf9f1', titles: '#1b1c1e',
+    grid: '#d8d2c2', first: '#1b1c1e', second: '#b86a00', third: '#a8306a', sound: '#c4281e',
+    font: '13px "PT Sans", sans-serif', titleFont: ['italic 600 ', 'px "Sofia Sans Semi Condensed", "Advent Pro", sans-serif'],
+  },
+  dark: {
+    part: '#e9e6da', simplified: '#8fb8ff', behavior: '#73819f', text: '#cbd1df', ground: '#8592ad',
+    zero: [140, 150, 175], high: [255, 190, 80], low: [90, 215, 150], off: '#3a4b70',
+    glow: [255, 92, 72, 0.85], current: '#ffffff', traveller: '#ffe08a', chosen: '#8a6a1e', inside: '#1b2b4e', titles: '#e9e6da',
+    grid: '#32446c', first: '#e9e6da', second: '#ffb84d', third: '#f08fc0', sound: '#ff7a66',
+    font: '13px "PT Sans", sans-serif', titleFont: ['italic 600 ', 'px "Sofia Sans Semi Condensed", "Advent Pro", sans-serif'],
+  },
+  modern: {
+    part: '#fff', simplified: '#f0a79d', behavior: '#948380', text: '#e5bdb8', ground: '#a07f7b',
+    zero: [86, 104, 150], high: [255, 196, 64], low: [70, 220, 150], off: '#5d4a48',
+    glow: [255, 74, 66, 1], current: '#ffffff', traveller: '#ffffff', chosen: '#7a1a1d', inside: '#000', titles: '#fff',
+    grid: '#000', first: '#fff', second: '#ffa94d', third: '#ff8fb3', sound: '#fff',
+    font: '500 13px "Golos Text", sans-serif', titleFont: ['600 ', 'px "Golos Text", sans-serif'],
+  },
+};
+let COLORS = PALETTES.light;
+const look = { design: 'retro', mode: 'light' };
+
+function readLook() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem('soviet-synths:look')); } catch {}
+  look.design = saved?.design === 'modern' ? 'modern' : 'retro';
+  look.mode = saved?.mode === 'dark' ? 'dark' : 'light';
+}
+function showLook() {
+  const modern = look.design === 'modern';
+  document.documentElement.dataset.design = look.design;
+  document.documentElement.dataset.mode = look.mode;
+  document.getElementById('retro').media = modern ? 'not all' : 'all';
+  document.getElementById('modern').media = modern ? 'all' : 'not all';
+  COLORS = PALETTES[modern ? 'modern' : look.mode];
+  for (const button of document.querySelectorAll('.looks button')) button.setAttribute('aria-pressed', look[button.dataset.set] === button.value);
+  const modes = document.getElementById('modes');
+  if (modes) modes.hidden = modern;                      // the modern design has only one
+  dispatchEvent(new Event('lookchange'));
+}
+readLook();
+showLook();
+
+document.addEventListener('DOMContentLoaded', () => {
+  showLook();
+  document.querySelector('.looks').addEventListener('click', ({ target }) => {
+    if (!target.dataset.set) return;
+    look[target.dataset.set] = target.value;
+    try { localStorage.setItem('soviet-synths:look', JSON.stringify(look)); } catch {}
+    showLook();
+  });
+});
+// changed in another tab, or on another page before coming back to this one
+const lookAgain = () => { const before = look.design + look.mode; readLook(); if (look.design + look.mode !== before) showLook(); };
+addEventListener('storage', lookAgain);
+addEventListener('pageshow', lookAgain);
+</script>
+</head>
+
+<body>
+<div class="looks" role="group" aria-label="Look of the page">
+  <span><button data-set="design" value="retro">Retro</button><button data-set="design" value="modern">Modern</button></span>
+  <span id="modes"><button data-set="mode" value="light">Light</button><button data-set="mode" value="dark">Dark</button></span>
+</div>
+<header><section><div>
+  <h1>Four rare synths, simulated from their schematics</h1>
+  <p>Keyboards from Soviet and Ukrainian factories. Each page calculates the original circuit in your browser as you play. Use a mouse, touch, computer keys or, in Chrome and Edge, a MIDI keyboard.</p>
+</div></section></header>
+
 <main>
-<a class="s a" href="simona.html"><div class="in"><div class="top"><h2>Simona</h2><span class="go">Play Simona</span></div><p>A children’s one-note synth made in Zaporizhzhia, Ukraine, from 1990 to 1995. 32 keys, with timbre and vibrato wheels.</p><svg data-r="53,84,0"></svg></div></a>
-<a class="s b" href="emi.html"><div class="in"><div class="top"><h2>EMI (ЭМИ)</h2><span class="go">Play EMI</span></div><p>A Soviet children’s one-note keyboard built on germanium transistors. 24 keys, with vibrato and a soft tone switch.</p><svg data-r="60,83,0"></svg></div></a>
-<a class="s c" href="em-25.html"><div class="in"><div class="top"><h2>EM-25 (ЭМ-25)</h2><span class="go">Play EM-25</span></div><p>A Soviet string synthesizer of the 1980s. 49 keys play chords of strings, organ and filtered brass.</p><svg data-r="36,84,0"></svg></div></a>
-<a class="s d" href="yunost-75.html"><div class="in"><div class="top"><h2>Yunost-75 (Юность-75)</h2><span class="go">Play Yunost-75</span></div><p>A Soviet transistor organ of the 1970s. 61 keys, split for two hands, with wah, drum and brushes.</p><svg data-r="36,96,24"></svg></div></a>
+  <a class="synth" href="em-25.html"><div>
+    <div>
+      <h2><span class="in-retro">1. </span>ЭМ-25 (EM-25)</h2>
+      <p>A Soviet string synthesizer made from 1985. 49 keys play chords of strings, organ and filtered brass.</p>
+      <span class="play">Play EM-25</span>
+    </div>
+    <svg data-first="36" data-last="84" data-width="890" data-look="em25"></svg>
+  </div></a>
+  <div class="listen"><div>
+    <button id="listen" aria-pressed="false">Listen to a demo</button>
+    <p>A brass loop by Ernie Bird, played and recorded on the EM-25 page. It is built in there too, as Play demo.</p>
+    <div class="track" hidden><i></i></div>
+    <audio id="demo" src="em-25-demo.mp3" preload="none"></audio>
+  </div></div>
+  <a class="synth" href="simona.html"><div>
+    <div>
+      <h2><span class="in-retro">2. </span>Simona</h2>
+      <p>A children’s one-note synth made in Zaporizhzhia, Ukraine, from 1990 to 1995. 32 keys, with timbre and vibrato wheels. The most complete simulation of the four: every transistor is calculated, even those inside its timer chip.</p>
+      <span class="play">Play Simona</span>
+    </div>
+    <svg data-first="53" data-last="84" data-width="430" data-look="simona"></svg>
+  </div></a>
+  <a class="synth" href="emi.html"><div>
+    <div>
+      <h2><span class="in-retro">3. </span>ЭМИ (EMI)</h2>
+      <p>A Soviet children’s one-note keyboard from around 1987, built on germanium transistors. 24 keys, with vibrato and a soft tone switch.</p>
+      <span class="play">Play EMI</span>
+    </div>
+    <svg data-first="60" data-last="83" data-look="emi"></svg>
+  </div></a>
+  <a class="synth" href="yunost-75.html"><div>
+    <div>
+      <h2><span class="in-retro">4. </span>Юность-75 (Yunost-75)</h2>
+      <p>A Soviet transistor organ of the 1970s. 61 keys, split for two hands, with wah, drum and brushes.</p>
+      <span class="play">Play Yunost-75</span>
+    </div>
+    <svg data-first="36" data-last="96" data-width="980" data-gray="24" data-look="yunost"></svg>
+  </div></a>
 </main>
-<section class="in ft"><h2>Back up your sounds</h2><p>Sounds you save on each page stay in this browser only. Export puts all of them in one file; Import adds a file’s sounds to the right synths.</p>
-<div class="row"><button id="ex">Export all sounds</button><button id="im">Import sounds</button><input id="f" type="file" accept=".json,application/json" hidden></div><p id="say" role="status"></p>
-<p>These pages use their own case designs and aren’t affiliated with the original makers.</p></section>
+
+<section style="border-top: 3px solid var(--ink)"><div>
+  <h2>Back up your sounds</h2>
+  <p>Sounds you save on each page stay in this browser only. Export puts all of them in one file; Import adds a file’s sounds to the right synths.</p>
+  <div class="row">
+    <button id="export">Export all sounds</button>
+    <button id="import">Import sounds</button>
+    <input id="import-file" type="file" accept=".json,application/json" hidden>
+  </div>
+  <p id="status" role="status"></p>
+  <p>The instruments keep their original colors, but the case designs are new, and these pages aren’t affiliated with the makers.</p>
+  <dl class="title-block">
+    <dt>Made</dt><dd>1970s to 1990s</dd>
+    <dt>Factories</dt><dd>Soviet and Ukrainian</dd>
+    <dt>Code</dt><dd>plain JavaScript</dd>
+    <dt>Simulated</dt><dd>2026</dd>
+    <dd class="name">Four rare synths<small>contents</small></dd>
+    <dd class="sheet">Sheets <b>4</b></dd>
+    <dd class="more">Simulated from the schematics</dd>
+  </dl>
+</div></section>
+
+
 <script>
-const bl=n=>[1,3,6,8,10].includes(n%12);
-function wh(n){let c=0;for(let i=36;i<n;i++)if(!bl(i))c++;return c}
-for(const s of document.querySelectorAll('svg')){const[a,b,sp]=s.dataset.r.split(',').map(Number),U=1200/36,H=74;s.setAttribute('viewBox',`0 0 1200 ${H}`);s.setAttribute('role','img');
- const nm=n=>'C,C sharp,D,D sharp,E,F,F sharp,G,G sharp,A,A sharp,B'.split(',')[n%12]+(Math.floor(n/12)-1);s.setAttribute('aria-label',`${b-a+1} keys, ${nm(a)} to ${nm(b)}`);let h='';
- for(let n=a;n<=b;n++)if(!bl(n))h+=`<rect x="${(wh(n)*U+1).toFixed(1)}" y="0" width="${(U-2).toFixed(1)}" height="${H}" rx="3" fill="${n<a+sp?'#b4c0c4':'#fff'}"/>`;
- for(let n=a;n<=b;n++)if(bl(n))h+=`<rect x="${(wh(n)*U-U*.3).toFixed(1)}" y="0" width="${(U*.6).toFixed(1)}" height="${H*.6}" rx="2" fill="#15181b"/>`;s.innerHTML=h}
-const $=i=>document.getElementById(i),N={'simona':'Simona','emi':'EMI','em-25':'EM-25','yunost-75':'Yunost-75'},say=t=>$('say').textContent=t;
-const rd=k=>{try{const d=JSON.parse(localStorage.getItem('soviet-synths:'+k))||{};if(!Array.isArray(d.sounds))d.sounds=[];return d}catch(e){return{sounds:[]}}};
-$('ex').onclick=()=>{const o={};let n=0;for(const k in N){const s=rd(k).sounds;if(s.length){o[k]=s;n+=s.length}}if(!n)return say('You have no saved sounds yet. Open a synth and choose Save sound.');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'soviet-synths',version:1,instruments:o},null,1)],{type:'application/json'}));a.download='all-synth-sounds.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);say(`Exported ${n} sound${n>1?'s':''} to your Downloads folder.`)};
-$('im').onclick=()=>$('f').click();
-$('f').onchange=async()=>{const f=$('f').files[0];$('f').value='';if(!f)return;let j;try{if(f.size>8e6)throw 0;j=JSON.parse(await f.text());if(j.format!=='soviet-synths'||!j.instruments)throw 0}catch(e){return say('That file isn’t a sound file from these pages.')}
- const out=[];try{for(const k in N){const a=j.instruments[k];if(!Array.isArray(a))continue;const d=rd(k);let n=0;for(const s of a.slice(0,500)){const nm=String(s&&s.name||'').replace(/\s+/g,' ').trim().slice(0,40);if(!nm||!s.v||typeof s.v!=='object')continue;const v={};for(const q in s.v)if(typeof s.v[q]==='number'&&/^\w{1,8}$/.test(q))v[q]=s.v[q];if(!Object.keys(v).length)continue;let m=nm,i=2,h;while((h=d.sounds.find(q=>q.name===m))&&JSON.stringify(h.v)!==JSON.stringify(v))m=nm.slice(0,34)+` (${i++})`;if(h)continue;d.sounds.push({name:m,v});n++}
-  if(n){localStorage.setItem('soviet-synths:'+k,JSON.stringify(d));out.push(`${N[k]} ${n}`)}}}catch(e){return say('This browser isn’t letting the page save sounds.')}
- say(out.length?'Sounds added: '+out.join(', ')+'.':'No new sounds in that file.')};
-</script></body></html>
+const $ = id => document.getElementById(id);
+const say = text => $('status').textContent = text;
+
+
+/* ---- THE FOUR DRAWINGS
+   Each case is drawn around its keys, in the original's colors. Notes are MIDI numbers. ---- */
+
+const NAMES = ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G sharp', 'A', 'A sharp', 'B'];
+const nameOf = note => NAMES[note % 12] + (Math.floor(note / 12) - 1);
+const isBlack = note => NAMES[note % 12].includes('sharp');
+
+const INK = '#1b1c1e';
+const box = (x, y, w, h, fill, line = 'none', thick = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${line}" stroke-width="${thick}"/>`;
+const times = (count, draw) => Array.from({ length: count }, (_, i) => draw(i)).join('');
+
+// Where the keys go in a drawing 700 wide and 260 high, and what surrounds them.
+// Behind is drawn before the keys.
+const LOOKS = {
+  simona: {
+    keys: [40, 130, 440, 104],
+    behind: box(20, 50, 660, 200, '#c9231f', 'var(--frame)', 4) + times(3, i => box(48 + 34 * i, 66, 18, 40, INK))
+      + box(510, 74, 146, 152, '#e9e2c4', INK, 3) + times(11, i => box(510, 86 + 13 * i, 146, 3, '#a89f7c')),
+  },
+  emi: {
+    keys: [170, 146, 474, 90],
+    behind: box(20, 50, 660, 200, '#f3eddc') + box(20, 50, 24, 200, '#a8713c') + box(656, 50, 24, 200, '#a8713c') + box(20, 50, 660, 200, 'none', 'var(--frame)', 4)
+      + box(56, 134, 114, 102, '#b4b7ae') + times(2, i => `<circle cx="113" cy="${160 + 50 * i}" r="19" fill="${INK}"/>` + box(111, 143 + 50 * i, 4, 13, '#fff'))
+      + box(72, 74, 34, 22, '#b3202b') + times(2, i => box(112 + 40 * i, 74, 34, 22, '#fbf9f1', INK, 1.5))
+      + times(24 * 5, i => `<circle cx="${330 + 13 * (i % 24)}" cy="${70 + 13 * Math.floor(i / 24)}" r="2.6" fill="#a59c84"/>`),
+  },
+  em25: {
+    keys: [140, 160, 526, 76],
+    behind: box(20, 50, 660, 200, '#45413f', 'var(--frame)', 4)
+      + [[34, 158, '#b08a3c', 7], [200, 120, '#dd5b26', 7], [392, 274, '#cf3529', 14]].map(([x, w, line, count]) =>
+        box(x, 64, w, 78, 'none', line, 2.5) + times(count, i => { const at = x + w * (i + 0.7) / (count + 0.4); return box(at, 76, 2, 54, '#b9b2a4') + box(at - 5, 80 + (i * 17) % 38, 12, 6, '#17171a') + box(at - 5, 82 + (i * 17) % 38, 12, 1.6, '#fff'); })).join('')
+      + box(328, 64, 56, 78, 'none', '#efe9dc', 2.5) + ['#f0bf3f', '#f07a32', '#e5382c'].map((color, i) => box(335 + 15 * i, 88, 12, 28, color)).join('')
+      + box(34, 160, 96, 76, 'none', '#efe9dc', 2.5) + times(4, i => `<circle cx="${52 + 22 * (i % 3)}" cy="${i < 3 ? 178 : 202}" r="8" fill="#17171a"/>`),
+  },
+  yunost: {
+    keys: [50, 156, 600, 80],
+    behind: box(20, 50, 660, 200, '#dc4424', 'var(--frame)', 4) + box(26, 156, 24, 80, '#f7f4f0') + box(650, 156, 24, 80, '#f7f4f0')
+      + [[90, 130], [230, 260], [500, 130]].map(([x, w]) => box(x, 70, w, 66, '#e4dde4', INK, 2.5)).join('')
+      + box(104, 80, 16, 40, '#cf3216') + box(122, 80, 16, 40, '#fff', INK, 1) + times(3, i => box(152 + 18 * i, 80, 16, 40, '#a9a5ab'))
+      + times(4, i => box(251 + 22 * i, 78, 2.5, 50, INK) + box(245 + 22 * i, 88 + (i * 13) % 26, 15, 9, '#2f7fc4'))
+      + ['#2f7fc4', '#fff', '#5b3324', '#cf3216', '#fff', '#2f7fc4'].map((color, i) => box(350 + 20 * i, 80, 18, 44, color, INK, 1)).join('')
+      + times(4, i => box(512 + 18 * i, 80, 16, 44, '#fff', INK, 1)) + times(2, i => box(598 + 16 * i, 78, 2.5, 50, INK) + box(592 + 16 * i, 92, 14, 9, INK)),
+  },
+};
+
+function drawCase(svg) {
+  const first = +svg.dataset.first, last = +svg.dataset.last, gray = +svg.dataset.gray || 0, wide = svg.dataset.width;
+  const { keys: [left, top, width, height], behind } = LOOKS[svg.dataset.look];
+  const notes = times(last - first + 1, i => first + i + ' ').trim().split(' ').map(Number);
+  const key = width / notes.filter(note => !isBlack(note)).length;
+  let whites = '', blacks = '', x = left;
+  for (const note of notes) {
+    if (isBlack(note)) blacks += box(x - 0.3 * key, top, 0.6 * key, 0.6 * height, INK);
+    else {
+      whites += box(x, top, key, height, gray ? (note < first + gray ? '#cdc7d6' : '#f8efcf') : '#fbfaf5', INK, 1.2);
+      x += key;
+    }
+  }
+  const size = !wide ? '' : `<path d="M20 44V18M680 44V18M20 28H680M34 23L20 28L34 33M666 23L680 28L666 33" fill="none" stroke="var(--frame)" stroke-width="2"/>`
+    + `<text x="350" y="21" text-anchor="middle" style="font: italic 600 20px var(--lettering)" fill="var(--frame)">${wide} mm</text>`;
+  svg.innerHTML = size + behind + whites + blacks;
+  svg.setAttribute('viewBox', '0 0 700 256');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `Drawing of the case with its ${notes.length} keys, ${nameOf(first)} to ${nameOf(last)}`);
+}
+
+// The modern look shows only the keys, all four on one scale, so the same note sits in the same place.
+function drawKeys(svg) {
+  const first = +svg.dataset.first, last = +svg.dataset.last, gray = +svg.dataset.gray || 0, key = 1200 / 36, height = 74;
+  let whites = '', blacks = '', x = 0;
+  for (let note = 36; note <= last; note++) {
+    if (isBlack(note)) { if (note >= first) blacks += box(x - 0.3 * key, 0, 0.6 * key, 0.6 * height, '#15181b'); continue; }
+    if (note >= first) whites += box(x + 1, 0, key - 2, height, note < first + gray ? '#b4c0c4' : '#fff');
+    x += key;
+  }
+  svg.innerHTML = whites + blacks;
+  svg.setAttribute('viewBox', `0 0 1200 ${height}`);
+}
+
+const drawAll = () => document.querySelectorAll('svg').forEach(look.design === 'modern' ? drawKeys : drawCase);
+drawAll();
+addEventListener('lookchange', drawAll);
+
+
+/* ---- THE RECORDING of the EM-25 ---- */
+
+const demo = document.getElementById('demo'), listen = document.getElementById('listen'), track = document.querySelector('.track');
+listen.addEventListener('click', async () => {
+  if (!demo.paused) { demo.pause();  demo.currentTime = 0;  return; }
+  try { await demo.play(); } catch { listen.nextElementSibling.textContent = 'The recording didn’t load. em-25-demo.mp3 belongs in the same folder as this page.'; }
+});
+for (const event of ['play', 'pause', 'ended']) demo.addEventListener(event, () => {
+  const playing = event === 'play';
+  listen.setAttribute('aria-pressed', playing);
+  listen.textContent = playing ? 'Stop' : 'Listen to a demo';
+  track.hidden = !playing;
+  if (playing) requestAnimationFrame(function move() {
+    track.firstElementChild.style.width = `${100 * demo.currentTime / (demo.duration || 1)}%`;
+    if (!demo.paused) requestAnimationFrame(move);
+  });
+});
+
+
+/* ---- BACKUP ---- */
+
+const SYNTHS = { 'simona': 'Simona', 'emi': 'EMI', 'em-25': 'EM-25', 'yunost-75': 'Yunost-75' };
+
+function readStore(id) {
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem('soviet-synths:' + id)) || {}; } catch {}
+  if (!Array.isArray(store.sounds)) store.sounds = [];
+  return store;
+}
+
+$('export').addEventListener('click', () => {
+  const instruments = {};
+  let count = 0;
+  for (const id in SYNTHS) {
+    const { sounds } = readStore(id);
+    if (sounds.length) instruments[id] = sounds;
+    count += sounds.length;
+  }
+  if (!count) return say('You have no saved sounds yet. Open a synth and choose Save sound.');
+
+  const file = JSON.stringify({ format: 'soviet-synths', version: 1, instruments }, null, 1);
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([file], { type: 'application/json' }));
+  link.download = 'all-synth-sounds.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  say(`Exported ${count} sound${count > 1 ? 's' : ''} to your Downloads folder.`);
+});
+
+$('import').addEventListener('click', () => $('import-file').click());
+$('import-file').addEventListener('change', async () => {
+  const picked = $('import-file').files[0];
+  $('import-file').value = '';
+  if (!picked) return;
+  let file;
+  try { file = JSON.parse(await picked.text()); } catch {}
+  if (file?.format !== 'soviet-synths' || !file.instruments) return say('That file isn’t a sound file from these pages.');
+
+  const added = [];
+  try {
+    for (const id in SYNTHS) {
+      const count = addSounds(id, file.instruments[id]);
+      if (count) added.push(`${SYNTHS[id]} ${count}`);
+    }
+  } catch { return say('This browser isn’t letting the page save sounds.'); }
+  say(added.length ? `Sounds added: ${added.join(', ')}.` : 'No new sounds in that file.');
+});
+
+// Skips sounds you already have, and renames a different sound with the same name.
+function addSounds(id, incoming) {
+  if (!Array.isArray(incoming)) return 0;
+  const store = readStore(id);
+  let count = 0;
+  for (const sound of incoming.slice(0, 500)) {
+    const wanted = String(sound?.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    const v = Object.fromEntries(Object.entries(sound?.v ?? {}).filter(([, value]) => Number.isFinite(value)));
+    if (!wanted || !Object.keys(v).length) continue;
+
+    let name = wanted, match;
+    for (let n = 2; (match = store.sounds.find(s => s.name === name)) && JSON.stringify(match.v) !== JSON.stringify(v); n++)
+      name = `${wanted.slice(0, 34)} (${n})`;
+    if (match) continue;
+    store.sounds.push({ name, v });
+    count++;
+  }
+  if (count) localStorage.setItem('soviet-synths:' + id, JSON.stringify(store));
+  return count;
+}
+</script>
+</body>
+</html>
