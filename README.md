@@ -1,6 +1,6 @@
 # Rare Analogue Synths
 
-Simulated from their schematics by [Ernie Bird](https://imerniebird.com). [Play them here](https://ernie-bird.github.io/soviet-synths-emulated/).
+Simulated from their schematics by [Ernie Bird](https://imerniebird.com). [Play them here](https://ernie-bird.github.io/rare-analogue-synths-emulated/).
 
 Playable simulations of rare electronic keyboards. The first four come from Soviet and Ukrainian factories. There are no samples in them and no ready-made oscillators or filters. Each page holds the original circuit as a list of parts and works out its voltages tens of thousands of times a second. One of those voltages goes to the speakers.
 
