@@ -11,13 +11,16 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ernie-bird.github.io/rare-analogue-synths-emulated/">
 <meta property="og:title" content="Rare Analogue Synths">
-<meta property="og:description" content="Playable in the browser, simulated from their schematics by Ernie Bird. EM-25, Simona, EMI and Yunost-75.">
+<meta property="og:description" content="Playable in the browser, simulated from their schematics by Ernie Bird. EM-25, Simona, EMI, Yunost-75 and Rokton.">
 <meta property="og:image" content="https://ernie-bird.github.io/rare-analogue-synths-emulated/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Drawings of the EM-25, Simona and Yunost-75 keyboards next to part of a circuit diagram">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Four rare electronic keyboards simulated from their schematics, playable in the browser with mouse, touch, computer keys or MIDI.">
+<meta name="twitter:title" content="Rare Analogue Synths">
+<meta name="twitter:description" content="Playable in the browser, simulated from their schematics by Ernie Bird. EM-25, Simona, EMI, Yunost-75 and Rokton.">
+<meta name="twitter:image" content="https://ernie-bird.github.io/rare-analogue-synths-emulated/social-preview.png">
+<meta name="description" content="Four rare electronic keyboards and a drum synthesizer simulated from their schematics, playable in the browser with mouse, touch, computer keys or MIDI.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Advent+Pro:ital,wght@0,500;0,600;1,500;1,600&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap">
 <!-- one letter: the capital I in Advent Pro looks like a 1 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Semi+Condensed:ital,wght@0,500;0,600;1,500;1,600&display=swap&text=I">
@@ -120,7 +123,7 @@ input[type=range], progress { accent-color: var(--ink); }
 input[type=range] { touch-action: pan-y; }
 label { font-size: 18px; font-weight: 600; }
 
-/* the four sheets, at the top of every page */
+/* the sheets, at the top of every page */
 .sheets { display: flex; flex-wrap: wrap; margin: 0 0 22px; font-size: 19px; font-weight: 600; }
 .sheets a { padding: 7px 15px; border: 2px solid var(--ink); margin: 0 -2px -2px 0; text-decoration: none; }
 .sheets a[aria-current] { background: var(--ink); color: var(--light); }
@@ -241,6 +244,7 @@ header section { padding-block: 0; }
 .synth[href^=emi] { background: #0b5a60; }
 .synth[href^=em-25] { background: #2b1236; }
 .synth[href^=yunost] { background: #18366f; }
+.synth[href^=rokton] { background: #3b4043; }
 @media (max-width: 640px) { .synth .play { position: static; } }
 .listen { padding: 0 max(3vw, 16px) clamp(20px, 2.6vw, 32px); background: #2b1236; }
 .listen > div { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; max-width: 1240px; margin: auto; }
@@ -253,7 +257,7 @@ header section { padding-block: 0; }
 </style>
 
 <script id="looks">
-/* The look of the page: retro, light or dark, or modern. One choice for all five pages, kept in this
+/* The look of the page: retro, light or dark, or modern. One choice for all pages, kept in this
    browser. This runs before anything is drawn, so the page never flashes in the wrong one. */
 
 // What the canvases draw with; the rest is in the two styles above.
@@ -328,14 +332,14 @@ addEventListener('pageshow', lookAgain);
 <header><section><div>
   <h1>Rare Analogue Synths</h1>
   <p class="by">Simulated from their schematics by <a href="https://imerniebird.com">Ernie&nbsp;Bird</a></p>
-  <p>Each page calculates the original circuit in your browser as you play. Use a mouse, touch, computer keys or, in Chrome and Edge, a MIDI keyboard. The first four come from Soviet and Ukrainian factories.</p>
+  <p>Each page calculates the original circuit in your browser as you play. The aim is to reproduce each circuit as closely as the available schematics and recordings allow, and between 88% and 100% of the parts in each schematic are calculated individually. Use a mouse, touch, computer keys or, in Chrome and Edge, a MIDI keyboard. The first five come from Soviet and Ukrainian factories.</p>
 </div></section></header>
 
 <main>
   <a class="synth" href="em-25.html"><div>
     <div>
       <h2><span class="in-retro">1. </span>ЭМ-25 (EM-25)</h2>
-      <p>A Soviet string synthesizer made from 1985. 49 keys play chords of strings, organ and filtered brass.</p>
+      <p>A Soviet string synthesizer made from 1985. 49 keys play chords of strings, organ and filtered brass. The circuit is simulated very closely, with 94% of its parts calculated individually.</p>
       <span class="play">Play EM-25</span>
     </div>
     <svg data-first="36" data-last="84" data-width="890" data-look="em25"></svg>
@@ -349,7 +353,7 @@ addEventListener('pageshow', lookAgain);
   <a class="synth" href="simona.html"><div>
     <div>
       <h2><span class="in-retro">2. </span>Simona</h2>
-      <p>A children’s one-note synth made in Zaporizhzhia, Ukraine, from 1990 to 1995. 32 keys, with timbre and vibrato wheels. The most complete simulation of the four: every transistor is calculated, even those inside its timer chip.</p>
+      <p>A children’s one-note synth made in Zaporizhzhia, Ukraine, from 1990 to 1995. 32 keys, with timbre and vibrato wheels. The most detailed simulation here, with every transistor calculated, including those inside its timer chip.</p>
       <span class="play">Play Simona</span>
     </div>
     <svg data-first="53" data-last="84" data-width="430" data-look="simona"></svg>
@@ -370,6 +374,14 @@ addEventListener('pageshow', lookAgain);
     </div>
     <svg data-first="36" data-last="96" data-width="980" data-gray="24" data-look="yunost"></svg>
   </div></a>
+  <a class="synth" href="rokton.html"><div>
+    <div>
+      <h2><span class="in-retro">5. </span>Роктон (Rokton)</h2>
+      <p>Experimental. A Soviet drum synthesizer of the 1980s, from the plant that made the Polivoks. Seven pads, 16 built-in rhythms, and knobs for the pitch, length and noise of every drum.</p>
+      <span class="play">Play Rokton</span>
+    </div>
+    <svg data-look="rokton"></svg>
+  </div></a>
 </main>
 
 <section style="border-top: 3px solid var(--ink)"><div>
@@ -388,7 +400,7 @@ addEventListener('pageshow', lookAgain);
     <dt>Code</dt><dd>plain JavaScript</dd>
     <dt>Developed by</dt><dd><a href="https://imerniebird.com">Ernie&nbsp;Bird</a></dd>
     <dd class="name">Rare Analogue Synths<small>contents</small></dd>
-    <dd class="sheet">Sheets <b>4</b></dd>
+    <dd class="sheet">Sheets <b>5</b></dd>
     <dd class="more">Simulated from the schematics, 2026</dd>
   </dl>
   <p class="credit">Rare Analogue Synths, developed by <a href="https://imerniebird.com">Ernie&nbsp;Bird</a>. © 2026, <a href="https://github.com/ernie-bird/rare-analogue-synths-emulated/blob/main/LICENSE">MIT License</a>. <a href="https://github.com/ernie-bird/rare-analogue-synths-emulated">Source code</a></p>
@@ -414,6 +426,15 @@ const times = (count, draw) => Array.from({ length: count }, (_, i) => draw(i)).
 // Where the keys go in a drawing 700 wide and 260 high, and what surrounds them.
 // Behind is drawn before the keys.
 const LOOKS = {
+  rokton: {
+    behind: box(20, 20, 660, 230, '#3b3d40', 'var(--frame)', 4)
+      + times(5, i => box(40 + 84 * i, 34, 2, 112, '#f2f2ee') + box(48 + 84 * i, 34, 66, 4, '#f2f2ee')
+        + times(8, k => `<circle cx="${60 + 84 * i + 38 * (k % 2)}" cy="${54 + 28 * Math.floor(k / 2)}" r="10" fill="#111213"/><circle cx="${60 + 84 * i + 38 * (k % 2)}" cy="${54 + 28 * Math.floor(k / 2)}" r="5.5" fill="${k === 0 ? '#e6d6ab' : k === 7 ? '#cf2e2c' : '#9fc3a6'}"/>`))
+      + box(462, 34, 2, 112, '#f2f2ee') + times(6, k => `<circle cx="${484 + 30 * (k % 2)}" cy="${54 + 28 * Math.floor(k / 2)}" r="10" fill="#111213"/><circle cx="${484 + 30 * (k % 2)}" cy="${54 + 28 * Math.floor(k / 2)}" r="5.5" fill="#cf2e2c"/>`)
+      + times(16, i => box(546 + 30 * (i % 4), 38 + 27 * Math.floor(i / 4), 24, 20, i === 0 ? '#e9e6da' : '#17181a'))
+      + times(7, i => box(40 + 90 * i, 160, 80, 74, '#111213', '#17181a', 3) + box(47 + 90 * i, 167, 66, 60, '#26282b')),
+    label: 'Drawing of the case with its knobs, rhythm buttons and seven pads',
+  },
   simona: {
     keys: [40, 130, 440, 104],
     behind: box(20, 50, 660, 200, '#c9231f', 'var(--frame)', 4) + times(3, i => box(48 + 34 * i, 66, 18, 40, INK))
@@ -446,6 +467,13 @@ const LOOKS = {
 };
 
 function drawCase(svg) {
+  if (LOOKS[svg.dataset.look].label) {                  // no keys on this one
+    svg.innerHTML = LOOKS[svg.dataset.look].behind;
+    svg.setAttribute('viewBox', '0 0 700 256');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', LOOKS[svg.dataset.look].label);
+    return;
+  }
   const first = +svg.dataset.first, last = +svg.dataset.last, gray = +svg.dataset.gray || 0, wide = svg.dataset.width;
   const { keys: [left, top, width, height], behind } = LOOKS[svg.dataset.look];
   const notes = times(last - first + 1, i => first + i + ' ').trim().split(' ').map(Number);
@@ -468,6 +496,11 @@ function drawCase(svg) {
 
 // The modern look shows only the keys, all on one scale, so the same note sits in the same place.
 function drawKeys(svg) {
+  if (!svg.dataset.first) {                             // pads
+    svg.innerHTML = times(7, i => `<rect x="${172 * i}" y="0" width="160" height="74" rx="12" fill="#15181b"/>`);
+    svg.setAttribute('viewBox', '0 0 1200 74');
+    return;
+  }
   const first = +svg.dataset.first, last = +svg.dataset.last, gray = +svg.dataset.gray || 0, key = 1200 / 36, height = 74;
   let whites = '', blacks = '', x = 0;
   for (let note = 36; note <= last; note++) {
@@ -505,7 +538,7 @@ for (const event of ['play', 'pause', 'ended']) demo.addEventListener(event, () 
 
 /* ---- BACKUP ---- */
 
-const SYNTHS = { 'simona': 'Simona', 'emi': 'EMI', 'em-25': 'EM-25', 'yunost-75': 'Yunost-75' };
+const SYNTHS = { 'simona': 'Simona', 'emi': 'EMI', 'em-25': 'EM-25', 'yunost-75': 'Yunost-75', 'rokton': 'Rokton' };
 
 function readStore(id) {
   let store = {};

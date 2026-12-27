@@ -2,9 +2,9 @@
 
 [![Drawings of the EM-25, Simona and Yunost-75 keyboards next to part of a circuit diagram](social-preview.png)](https://ernie-bird.github.io/rare-analogue-synths-emulated/)
 
-Electronic keyboards that can be played in a web browser, simulated from their schematics by [Ernie Bird](https://imerniebird.com).
+Electronic keyboards and a drum synthesizer that can be played in a web browser, simulated from their schematics by [Ernie Bird](https://imerniebird.com).
 
-The aim of the project is to reproduce each original circuit as closely as the available schematics and recordings allow. All four simulations follow the original circuits closely. They are built from the individual components of each instrument, and between 88% and 100% of the parts in each schematic are calculated individually.
+The aim of the project is to reproduce each original circuit as closely as the available schematics and recordings allow. All five simulations follow the original circuits closely. They are built from the individual components of each instrument, and between 88% and 100% of the parts in each schematic are calculated individually.
 
 **[Play them here](https://ernie-bird.github.io/rare-analogue-synths-emulated/)**, or listen to a [recording of the EM-25](em-25-demo.mp3).
 
@@ -14,6 +14,7 @@ The aim of the project is to reproduce each original circuit as closely as the a
 | Simona | One-note children's synth from Zaporizhzhia, Ukraine, 1990 to 1995 | `simona.html` |
 | EMI (ЭМИ) | Soviet one-note children's keyboard, around 1987 | `emi.html` |
 | Yunost-75 (Юность-75) | Soviet transistor organ with wah, drum and brushes, 1970s | `yunost-75.html` |
+| Rokton (Роктон) | Soviet drum synthesizer with seven pads and 16 rhythms, 1980s (experimental) | `rokton.html` |
 
 ## What the pages do
 
@@ -38,7 +39,7 @@ Applying both rules to every point in the circuit gives a set of equations, and 
 
 ### Capacitors
 
-A capacitor stores charge, so its voltage depends on what happened a moment earlier. The program divides time into steps of about 5 to 20 millionths of a second, and at each step it calculates how much every capacitor has charged or drained. The filters and fades work this way, and so does the pitch of the Simona and the EMI.
+A capacitor stores charge, so its voltage depends on what happened a moment earlier. The program divides time into steps of about 5 to 20 millionths of a second, and at each step it calculates how much every capacitor has charged or drained. The filters and fades work this way, and so does the pitch of the Simona, the EMI and the Rokton.
 
 ### Transistors
 
@@ -60,7 +61,7 @@ The **Instrument** menu offers the values printed on the schematic and two real 
 
 ### Simona
 
-This is the most detailed simulation of the four. It calculates every transistor, including the 24 inside the timer chip that produces the tone, and it also includes the effects of the battery and the speaker. The chip's inner circuit is taken from the published diagram of the 555, which it copies.
+This is the most detailed of the simulations. It calculates every transistor, including the 24 inside the timer chip that produces the tone, and it also includes the effects of the battery and the speaker. The chip's inner circuit is taken from the published diagram of the 555, which it copies.
 
 - **Pitch.** A capacitor charges through a row of 31 resistors. When it reaches a certain voltage the timer chip empties it, and the cycle starts again. Each key connects to a different place in the row, which changes how quickly the capacitor charges and therefore the pitch.
 - **Timer chip.** The chip is inactive for most of each cycle and then switches in about a millionth of a second. During the switch the program shortens its steps to as little as 2.5 billionths of a second.
@@ -86,6 +87,19 @@ Twelve oscillators are divided down to all the octaves. They are tuned with the 
 
 No diagram of the tone board was found, so that part is based on the Yunost-73, a related model.
 
+### Rokton
+
+This simulation is experimental, and its sound may still change.
+
+The Rokton has five drums with the same circuit, a cymbal and a hi-hat. All seven are calculated all the time, each with its own component values.
+
+- **Hit.** The pad's voltage is amplified, and a capacitor holds its peak until the next hit. This sets the loudness.
+- **Envelope.** Another capacitor fills within ten milliseconds and then empties through the Length knob. Both the loudness and the pitch follow its voltage. The transistor in this path limits the current, so the sound first fades in a straight line and then in a curve. The same shape is visible in recordings of a real unit.
+- **Tone.** A capacitor charges and discharges at an even rate, which gives a triangle wave. A pair of transistors rounds it into something close to a sine wave.
+- **Noise.** A chain of 18 memory cells produces a pattern that repeats about every twelve seconds. The noise filter has no capacitors. It uses two amplifiers that are deliberately slow, and the Filter knob sets how slow they are.
+- **Cymbal and hi-hat.** Ten square waves, each a semitone from the next, are amplified until they clip, and a filter keeps the part around 10,500 Hz.
+- **Rhythms.** The 16 rhythms were stored in a memory chip whose contents aren't documented. They are taken from the notation that came with the machine.
+
 ## Accuracy
 
 The simulations use the values printed on the schematics wherever they were available. Other values had to be estimated or matched to recordings:
@@ -94,6 +108,7 @@ The simulations use the values printed on the schematics wherever they were avai
 - The Simona's tuning capacitor is set 2.7% above its printed value, which is within the tolerance of the part.
 - No recording of a real EMI was available, so its octave and its 9-volt supply are assumptions.
 - The vibrato speed and depth of the Yunost-75 are matched to recordings.
+- In the Rokton, the pitches of the ten cymbal tones were measured in a recording, because the table for the divider chips isn't published. Two hi-hat capacitors and the balance between drums and cymbals are also set to match recordings.
 - Parts that only switch or divide, such as the divider chips in the EM-25, are simulated by their function. The preamps and dividers of the Yunost-75 are treated the same way.
 
 ### How much of each circuit is calculated
@@ -104,23 +119,25 @@ This table counts the resistors, capacitors, transistors, chips and other compon
 |---|---|---|
 | Simona | 126 | 100% |
 | EMI | 69 | 99% |
+| Rokton | 164 | 96% |
 | EM-25 | 300 | 94% |
 | Yunost-75 | 186 | 88% |
 
-The EM-25 and Yunost-75 schematics show the path of one key, not all the keys. In the Yunost-75, amplifiers such as the preamps are each drawn and counted as one simplified part, although the original uses several components for them. The percentages describe how much of the circuit is calculated, and they don't measure how similar the sound is.
+The EM-25 and Yunost-75 schematics show the path of one key, not all the keys. The Rokton schematic shows one drum, the cymbal and the hi-hat, and leaves out the timers, the logic gates, the rhythm unit and the power supply. In the Yunost-75, amplifiers such as the preamps are each drawn and counted as one simplified part, although the original uses several components for them. The percentages describe how much of the circuit is calculated, and they don't measure how similar the sound is.
 
 ### Comparison with recordings
 
 - **Simona:** nine notes were compared with a recording of a real instrument. After the overall tuning was matched, each note was within 12 cents of the recording, where 100 cents is one semitone. The loudness of the individual overtones differed by 3 to 4 dB on average, after correcting for the frequency response of the recording. The positions of the wheels in the recording aren't known, so they were estimated.
 - **EM-25:** two real units were compared with the simulation playing the same chords, and the differences in tuning, chorus, tone and noise are available in the **Instrument** menu.
 - **Yunost-75:** the overtones and the vibrato were checked against a recording.
+- **Rokton:** the knob positions in the recordings aren't known, so the best fitting ones were searched for. With those, the pitch of a falling drum was within a third of a semitone at every point measured, and its loudness within 1 dB. The preset sounds of the three toms were within a tenth of a semitone and 1 dB.
 - **EMI:** no recording was available for comparison.
 
 Each page lists what was calculated, matched and estimated.
 
 ## Light simulation
 
-**Light simulation** is a simplified version for computers that can't run the full one in real time. The page switches to it automatically when that happens. In the notes and chords that were measured, its loudness was within 1.5 dB of the full version. The largest differences are in distorted sounds.
+**Light simulation** is a simplified version for computers that can't run the full one in real time. The page switches to it automatically when that happens. In the notes and chords that were measured, its loudness was within 1.5 dB of the full version. The largest differences are in distorted sounds. The Rokton takes less work to calculate and has only the full version.
 
 ## Code
 

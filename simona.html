@@ -11,12 +11,15 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ernie-bird.github.io/rare-analogue-synths-emulated/simona.html">
 <meta property="og:title" content="Simona | Rare Analogue Synths">
-<meta property="og:description" content="A children’s synth from Zaporizhzhia, Ukraine, simulated down to the transistors inside its timer chip. Playable in the browser.">
+<meta property="og:description" content="A children’s synth from Zaporizhzhia, Ukraine, simulated from its schematic, including the transistors inside its timer chip. Playable in the browser.">
 <meta property="og:image" content="https://ernie-bird.github.io/rare-analogue-synths-emulated/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Drawings of the EM-25, Simona and Yunost-75 keyboards next to part of a circuit diagram">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Simona | Rare Analogue Synths">
+<meta name="twitter:description" content="A children’s synth from Zaporizhzhia, Ukraine, simulated from its schematic, including the transistors inside its timer chip. Playable in the browser.">
+<meta name="twitter:image" content="https://ernie-bird.github.io/rare-analogue-synths-emulated/social-preview.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Advent+Pro:ital,wght@0,500;0,600;1,500;1,600&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap">
 <!-- one letter: the capital I in Advent Pro looks like a 1 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Semi+Condensed:ital,wght@0,500;0,600;1,500;1,600&display=swap&text=I">
@@ -555,7 +558,7 @@ details + details { margin-top: 28px; }
 </style>
 
 <script id="looks">
-/* The look of the page: retro, light or dark, or modern. One choice for all five pages, kept in this
+/* The look of the page: retro, light or dark, or modern. One choice for all pages, kept in this
    browser. This runs before anything is drawn, so the page never flashes in the wrong one. */
 
 // What the canvases draw with; the rest is in the two styles above.
@@ -744,7 +747,7 @@ addEventListener('pageshow', lookAgain);
 <section class="schematic"><div>
   <details id="schematic" open>
     <summary><h2>Schematic, with the current moving</h2></summary>
-    <p>The whole circuit, redrawn from the factory diagram. The dots are the current the simulation calculates, flowing from plus to minus. Faster and larger dots mean more of it, and wire color shows the voltage. Some current flows all the time. When you play, the sound itself glows red, from the timer to the speaker, pulsing with the wave.</p>
+    <p>The whole circuit, redrawn from the factory diagram. The dots are the current the simulation calculates, flowing from plus to minus. Faster and larger dots mean more of it, and wire color shows the voltage. Some current flows all the time. When you play, the path of the sound is marked in red from the timer to the speaker, stronger where the wave is louder.</p>
     <div id="schematic-box">
       <div class="row">
         <label>View <select id="view"><option value="whole">Whole circuit</option></select></label>
@@ -828,7 +831,7 @@ addEventListener('pageshow', lookAgain);
     </div>
     <div>
       <h3>Recording</h3>
-      <p>Record saves what you play as a 24-bit WAV file in your downloads, ready to drag into any music program. Files aren’t normalized; only one that would clip is turned down as a whole. To play into a program live instead, install a virtual audio device such as BlackHole and choose it under Output. The program then records from it like from any interface. Output needs Chrome or Edge, and the browser asks for the microphone only to list your outputs.</p>
+      <p>Record saves what you play as a 24-bit WAV file in your downloads. Files aren’t normalized; only one that would clip is turned down as a whole. To play into a program live instead, install a virtual audio device such as BlackHole and choose it under Output. The program then records from it like from any interface. Output needs Chrome or Edge, and the browser asks for the microphone only to list your outputs.</p>
     </div>
   </div>
   </details>
