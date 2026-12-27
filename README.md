@@ -98,7 +98,7 @@ The Rokton has five drums with the same circuit, a cymbal and a hi-hat. All seve
 - **Tone.** A capacitor charges and discharges at an even rate, which gives a triangle wave. A pair of transistors rounds it into something close to a sine wave.
 - **Noise.** A chain of 18 memory cells produces a pattern that repeats about every twelve seconds. The noise filter has no capacitors. It uses two amplifiers that are deliberately slow, and the Filter knob sets how slow they are.
 - **Cymbal and hi-hat.** Ten square waves, each a semitone from the next, are amplified until they clip, and a filter keeps the part around 10,500 Hz.
-- **Rhythms.** The 16 rhythms were stored in a memory chip whose contents aren't documented. They are taken from the notation that came with the machine.
+- **Rhythms.** The 16 rhythms were stored in a memory chip whose contents aren't documented. They are taken from the notation that came with the machine. The rhythm unit and the loop recorder share one tempo.
 
 ## Accuracy
 
@@ -123,15 +123,29 @@ This table counts the resistors, capacitors, transistors, chips and other compon
 | EM-25 | 300 | 94% |
 | Yunost-75 | 186 | 88% |
 
-The EM-25 and Yunost-75 schematics show the path of one key, not all the keys. The Rokton schematic shows one drum, the cymbal and the hi-hat, and leaves out the timers, the logic gates, the rhythm unit and the power supply. In the Yunost-75, amplifiers such as the preamps are each drawn and counted as one simplified part, although the original uses several components for them. The percentages describe how much of the circuit is calculated, and they don't measure how similar the sound is.
+The EM-25 and Yunost-75 schematics show the path of one key, not all the keys. The Rokton schematic shows one drum, the cymbal and the hi-hat, and leaves out the timers, the logic gates, the rhythm unit and the power supply. Counted over all the original sheets, its percentage would be lower. In the Yunost-75, amplifiers such as the preamps are each drawn and counted as one simplified part, although the original uses several components for them. The percentages describe how much of the circuit is calculated, and they don't measure how similar the sound is.
 
 ### Comparison with recordings
 
 - **Simona:** nine notes were compared with a recording of a real instrument. After the overall tuning was matched, each note was within 12 cents of the recording, where 100 cents is one semitone. The loudness of the individual overtones differed by 3 to 4 dB on average, after correcting for the frequency response of the recording. The positions of the wheels in the recording aren't known, so they were estimated.
 - **EM-25:** two real units were compared with the simulation playing the same chords, and the differences in tuning, chorus, tone and noise are available in the **Instrument** menu.
 - **Yunost-75:** the overtones and the vibrato were checked against a recording.
-- **Rokton:** the knob positions in the recordings aren't known, so the best fitting ones were searched for. With those, the pitch of a falling drum was within a third of a semitone at every point measured, and its loudness within 1 dB. The preset sounds of the three toms were within a tenth of a semitone and 1 dB.
+- **Rokton:** three recordings of a real unit were available. The results are in the table below.
 - **EMI:** no recording was available for comparison.
+
+#### Rokton in detail
+
+| Part | Compared with the recordings |
+|---|---|
+| Falling drum | Pitch within a third of a semitone and loudness within 1 dB at every point measured |
+| Preset toms | Pitch within a tenth of a semitone, loudness within 1 dB |
+| Cymbal and hi-hat | The ten pitches were measured from a recording. Brightness is within about 2 dB |
+| Snare and noise | Similar in shape. The range of the noise filter was set to resemble the recordings |
+| Rhythms | Taken from the printed notation. Two notes of Slow rock are missing from the paper and were guessed |
+| Snare and bass drum presets | Not documented, so they were set by judgment |
+| Response to the strength of a hit | Not documented, so it is estimated |
+
+The knob positions in the recordings aren't known, so the best fitting ones were searched for. Some values were also set from the same recordings, which means this isn't an independent test.
 
 Each page lists what was calculated, matched and estimated.
 

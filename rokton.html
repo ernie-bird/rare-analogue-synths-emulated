@@ -827,7 +827,7 @@ addEventListener('pageshow', lookAgain);
         <h3>Rhythm</h3>
         <button id="rhythm">Start</button>
         <div class="parts" role="group" aria-label="What the rhythm plays"><button data-part="0">Drums</button><button data-part="1">Toms</button><button data-part="2">Both</button></div>
-        <label class="knob red"><b></b><span id="tempo-text">Tempo</span><input id="tempo" type="range" min="40" max="240" step=".001"></label>
+        <label class="knob red"><b></b><span id="tempo-text">Tempo</span><input id="tempo" type="range" min="20" max="300" step=".001"></label>
       </div>
       <div class="patterns" id="patterns" role="group" aria-label="The 16 rhythms"></div>
       <div>
@@ -846,7 +846,7 @@ addEventListener('pageshow', lookAgain);
   </div>
   <details class="loop" id="looper" open>
     <summary><h2>Loop</h2></summary>
-    <p>Set the number of bars and press Record loop. After one bar of count-in the loop repeats until you stop it. Keep adding hits, or turn any knob: each repeat becomes a separate layer. A rhythm that is running follows the tempo of the loop.</p>
+    <p>Set the number of bars and press Record loop. After one bar of count-in the loop repeats until you stop it. Keep adding hits, or turn any knob: each repeat becomes a separate layer. The rhythm unit and the loop share one tempo, and a running rhythm starts again on beat 1 with the loop.</p>
     <div class="row">
       <label>Saved loops <select id="loop-list"></select></label>
       <button id="loop-delete">Delete</button>
@@ -1074,11 +1074,11 @@ const HIHAT = { R49: 470*k, R48: 4.7*k, R57: 22*k, R59: 3.3*k, R62: 47*k, C21: 1
 // Trimmers inside the case set each drum’s second sound. Their positions aren’t on the schematic.
 // The three toms are set to match a recording of the original; snare and bass drum are a guess.
 const PRESETS = {
-  snare:  { tone: 0.850, range: 0.508, length: 0.420, balance: 0.16, filter: 0.50, accent: 0.60 },
-  small:  { tone: 0.8578, range: 0.5014, length: 0.112, balance: 1.00, filter: 0.50, accent: 0.12 },
-  middle: { tone: 0.8832, range: 0.5010, length: 0.137, balance: 1.00, filter: 0.50, accent: 0.12 },
-  big:    { tone: 0.9076, range: 0.4998, length: 0.172, balance: 1.00, filter: 0.50, accent: 0.12 },
-  bass:   { tone: 0.936, range: 0.504, length: 0.330, balance: 1.00, filter: 0.50, accent: 0.10 },
+  snare:  { tone: 0.850, range: 0.508, length: 0.420, balance: 0.16, filter: 0.44, accent: 0.60 },
+  small:  { tone: 0.8578, range: 0.5014, length: 0.112, balance: 1.00, filter: 0.44, accent: 0.12 },
+  middle: { tone: 0.8832, range: 0.5010, length: 0.137, balance: 1.00, filter: 0.44, accent: 0.12 },
+  big:    { tone: 0.9076, range: 0.4998, length: 0.172, balance: 1.00, filter: 0.44, accent: 0.12 },
+  bass:   { tone: 0.936, range: 0.504, length: 0.330, balance: 1.00, filter: 0.44, accent: 0.10 },
 };
 
 // The resistors from each volume knob to the left and right output. Those of the drums (R46, R47) have
@@ -1250,7 +1250,7 @@ class NoiseFilter {
   sample(noise, filter) {
     const { R28, R29, R41, R6, R43, R27, R32, R31 } = NOISE;
     const v = noise * (1 + R29 / R28);                          // DA5
-    const wiper = V12 * (R43 + R6 * (1 - filter ** 1.7)) / (R41 + R6 + R43), bias = Math.max(0.2e-6, (V12 - 0.7 - wiper) / R27);
+    const wiper = V12 * (R43 + R6 * (1 - filter ** 1.7)) / (R41 + R6 + R43), bias = Math.max(0.2e-6, (V12 - 0.2 - wiper) / R27);
     this.hertz = Math.min(17000, bias * NOISE.HERTZ_PER_AMP);
     const speed = 2 * Math.PI * this.hertz * this.dt, input = 1 / (R31 / R32 + 3), edge = 2 * VT / input;
     for (let i = 0; i < 2; i++) {
@@ -1302,8 +1302,8 @@ class Drum {
     this.gate = Math.max(0, this.envelope - DIODE);             // VD16 and R60
 
     const tone = this.tone.sample(this.envelope, set.tone, set.range);
+    const noise = this.noise.sample(noise1, set.filter);        // it never rests, so the accent has noise at once
     if (this.gate === 0) return this.out = this.signal = 0;     // silent: nothing below can be heard
-    const noise = this.noise.sample(noise1, set.filter);
     this.mixTone  = tone  * this.toneShare  * M1.R66 / M1.R40;
     this.mixNoise = noise * this.noiseShare * M1.R66 / M1.R39;
     this.accent = this.pulse > 0 ? noise * set.accent * M1.R66 / M1.R62 : 0;     // DA12, only during the pulse
@@ -1450,16 +1450,17 @@ class Rokton {
     else { this.hihat.closed = name === 'closed';  this.hihat.pad.strike(force); }
   }
 
-  // The rhythm unit: one step after another, at the tempo of the knob, or of the loop while it runs
+  // The rhythm unit: one step after another, in time with the loop while it runs
   rhythm() {
     const { knob } = this;
     if (!knob.rhythm) { this.running = false;  this.step = -1;  return; }
     if (!this.running) { this.running = true;  this.position = 0;  this.step = -1; }
     const pattern = RHYTHMS[RHYTHM_NAMES[knob.pattern | 0]], perQuarter = pattern.triplets ? 3 : 4;
     const at = this.outside ? this.outside.position : this.position;
-    this.position += this.dt * knob.tempo / 60;
+    this.position = this.outside ? at : at + this.dt * knob.tempo / 60;       // after the loop, go on from where it stood
     if (at < 0 || at >= this.outside?.until) return;
-    const step = Math.floor(at * perQuarter + 1e-6) % pattern.steps;
+    const place = this.outside ? at % this.outside.length : at;                // every time round the loop is alike
+    const step = Math.floor(place * perQuarter + 1e-6) % pattern.steps;
     if (step === this.step) return;
     this.step = step;
     const plays = name => pattern[name] && pattern[name][step] !== '.' ? pattern[name][step] : '';
@@ -1509,11 +1510,11 @@ class Rokton {
 function meters(r) {
   const d = r.drums[r.lastDrum], { pad, tone, noise, set } = d, { cymbal: cy, hihat: hh, noises, knob } = r;
   const top = PAD.SENSITIVITY * Math.max(0.001, d.sensitivity), bottom = PAD.SENSITIVITY * Math.max(0.001, 1 - d.sensitivity);
-  const p6 = pad.c8 * top / (top + PAD.R32), p4 = V12 * bottom / (bottom + PAD.R31), awake = d.gate > 0;
+  const p6 = pad.c8 * top / (top + PAD.R32), p4 = V12 * bottom / (bottom + PAD.R31);
   const triangle = tone.triangle - TONE.SWING / 2, plus = Math.max(0, tone.control) * TONE.R17 / (TONE.R16 + TONE.R17);
-  const amplified = awake ? noises.one * (1 + NOISE.R29 / NOISE.R28) : 0, one = awake ? noises.one : 0;
+  const amplified = noises.one * (1 + NOISE.R29 / NOISE.R28), one = noises.one;
   const wiper = V12 * (NOISE.R43 + NOISE.R6 * (1 - set.filter ** 1.7)) / (NOISE.R41 + NOISE.R6 + NOISE.R43);
-  const toneOut = tone.out, noiseOut = awake ? noise.out : 0;
+  const toneOut = tone.out, noiseOut = noise.out;
   const m = {
     key: r.lastHit, drum: r.lastDrum, preset: knob[d.name + 'Preset'] ? 1 : 0,
     // pad
@@ -1527,7 +1528,7 @@ function meters(r) {
     aboveVD1: -V12 + DIODE, control: tone.control, plus, triangle: tone.triangle, up: tone.up, swing: triangle, base10: triangle * TONE.R47 / (TONE.R51 + TONE.R49 + TONE.R47),
     sine: 6 + toneOut, tone: toneOut,
     // noise
-    noise1: one, amplified, node6: awake ? (amplified + noise.low + NOISE.R26 * noise.band) / 50 : 0, band: awake ? noise.band : 0, node8: awake ? noise.band * NOISE.R36 / (NOISE.R33 + NOISE.R36) : 0, low: awake ? noise.low : 0,
+    noise1: one, amplified, node6: (amplified + noise.low + NOISE.R26 * noise.band) / 50, band: noise.band, node8: noise.band * NOISE.R36 / (NOISE.R33 + NOISE.R36), low: noise.low,
     noise: noiseOut, knobFilter: wiper, aboveFilter: V12 * (NOISE.R43 + NOISE.R6) / (NOISE.R41 + NOISE.R6 + NOISE.R43), belowFilter: V12 * NOISE.R43 / (NOISE.R41 + NOISE.R6 + NOISE.R43),
     // mix
     toneSide: toneOut * d.toneShare, noiseSide: noiseOut * d.noiseShare, atAccent: noiseOut * MIX.R7 / (MIX.R7 + MIX.R65), accent: noiseOut * set.accent * MIX.R7 / (MIX.R7 + MIX.R65), accentOn: d.pulse > 0 ? 1 : 0,
@@ -1596,7 +1597,7 @@ class Engine {
 
   render(left, right) {
     const { synth, transport } = this;
-    synth.outside = transport && { position: (this.now - transport.start) / transport.quarter, until: transport.once ? transport.length : Infinity };
+    synth.outside = transport && { position: (this.now - transport.start) / transport.quarter, length: transport.length, until: transport.once ? transport.length : Infinity };
     const step = transport ? 1 / this.sampleRate / transport.quarter : 0;
     for (let i = 0; i < left.length; i++) {
       synth.sample();
@@ -1969,18 +1970,18 @@ const kit = (drums, others = {}) => {
   return { ...values, cymbalSensitivity: .9, cymbalLength: .5, cymbalVolume: .9, hihatSensitivity: .9, hihatVolume: .9, pedalVolume: .4, ...others };
 };
 //                      sens  tone  range length bal  filter accent volume
-const SYNTH = [ DRUM(.9, .852, .510, .35, .16, .42, .80, .80),
-                DRUM(.9, .922, .546, .310, .96, .30, .25, .60),
-                DRUM(.9, .934, .532, .320, .96, .25, .25, .60),
-                DRUM(.9, .935, .519, .311, .98, .20, .25, .62),
-                DRUM(.9, .945, .512, .290, 1.0, .15, .40, .72) ];
+const SYNTH = [ DRUM(.9, .852, .510, .35, .16, .35, .80, .80),
+                DRUM(.9, .922, .546, .310, .96, .24, .25, .60),
+                DRUM(.9, .934, .532, .320, .96, .24, .25, .60),
+                DRUM(.9, .935, .519, .311, .98, .24, .25, .62),
+                DRUM(.9, .945, .512, .290, 1.0, .24, .40, .72) ];
 const STARTING_POINTS = [
   ['Synth drums', kit(SYNTH)],
   ['Factory presets', kit(SYNTH.map(drum => ({ ...drum, Preset: 1 })))],
-  ['Long and deep', kit([ DRUM(.9, .900, .515, .50, .35, .30, .60, .70), DRUM(.9, .930, .515, .52, 1, .2, .15, .60), DRUM(.9, .938, .512, .56, 1, .2, .15, .60), DRUM(.9, .945, .510, .60, 1, .2, .15, .62), DRUM(.9, .950, .506, .52, 1, .15, .25, .72) ], { cymbalLength: 1 })],
-  ['Falling', kit([ DRUM(.9, .860, .620, .34, .55, .55, .50, .62), DRUM(.9, .930, .700, .36, 1, .4, .2, .55), DRUM(.9, .935, .640, .38, 1, .4, .2, .56), DRUM(.9, .940, .600, .40, 1, .4, .2, .58), DRUM(.9, .948, .550, .34, 1, .2, .4, .70) ])],
-  ['Rising', kit([ DRUM(.9, .860, .470, .34, .45, .50, .50, .66), DRUM(.9, .800, .460, .34, 1, .3, .2, .58), DRUM(.9, .840, .468, .36, 1, .3, .2, .58), DRUM(.9, .870, .475, .38, 1, .3, .2, .60), DRUM(.9, .945, .512, .29, 1, .15, .4, .72) ])],
-  ['Short and noisy', kit([ DRUM(.9, .860, .520, .20, .10, .60, .90, .80), DRUM(.9, .900, .530, .20, .50, .35, .60, .72), DRUM(.9, .915, .525, .21, .50, .28, .60, .72), DRUM(.9, .925, .520, .22, .50, .22, .60, .74), DRUM(.9, .944, .520, .20, .85, .12, .70, .76) ], { cymbalLength: .1 })],
+  ['Long and deep', kit([ DRUM(.9, .900, .515, .50, .35, .24, .60, .70), DRUM(.9, .930, .515, .52, 1, .24, .15, .60), DRUM(.9, .938, .512, .56, 1, .24, .15, .60), DRUM(.9, .945, .510, .60, 1, .24, .15, .62), DRUM(.9, .950, .506, .52, 1, .24, .25, .72) ], { cymbalLength: 1 })],
+  ['Falling', kit([ DRUM(.9, .860, .620, .34, .55, .49, .50, .62), DRUM(.9, .930, .700, .36, 1, .32, .2, .55), DRUM(.9, .935, .640, .38, 1, .32, .2, .56), DRUM(.9, .940, .600, .40, 1, .32, .2, .58), DRUM(.9, .948, .550, .34, 1, .24, .4, .70) ])],
+  ['Rising', kit([ DRUM(.9, .860, .470, .34, .45, .44, .50, .66), DRUM(.9, .800, .460, .34, 1, .24, .2, .58), DRUM(.9, .840, .468, .36, 1, .24, .2, .58), DRUM(.9, .870, .475, .38, 1, .24, .2, .60), DRUM(.9, .945, .512, .29, 1, .24, .4, .72) ])],
+  ['Short and noisy', kit([ DRUM(.9, .860, .520, .20, .10, .54, .90, .80), DRUM(.9, .900, .530, .20, .50, .26, .60, .72), DRUM(.9, .915, .525, .21, .50, .24, .60, .72), DRUM(.9, .925, .520, .22, .50, .24, .60, .74), DRUM(.9, .944, .520, .20, .85, .24, .70, .76) ], { cymbalLength: .1 })],
 ];
 
 const settings = { ...STARTING_POINTS[0][1], volume: 0.7, tempo: 110, rhythm: 0, pattern: 0, part: 2, power: 1, mono: 0, followSpeed: 0.5 };
@@ -1991,12 +1992,18 @@ function change(values) {
   if (transport?.recording) recordKnobs(values);
   if (transport) send({ touched: Object.keys(values) });
   Object.assign(settings, values);
+  if ('tempo' in values) {
+    setTempo(tempoOfLoop(settings.tempo));
+    values = { ...values, tempo: settings.tempo = quartersPerMinute() };
+    showLoop();
+  }
   if (audio || values.rhythm) send({ knobs: audio ? values : knobs() });
   showControls();
 }
 
 for (const id of KNOBS) $(id).addEventListener('input', () => change({ [id]: +$(id).value }));
 for (const id of SWITCHES) $(id).addEventListener('click', () => change({ [id]: settings[id] ? 0 : 1 }));
+$('rhythm').addEventListener('click', () => { loop.withRhythm = 0; });      // by hand: no longer up to the loop
 
 RHYTHM_NAMES.forEach((name, i) => {
   const button = document.createElement('button');
@@ -2151,6 +2158,8 @@ addEventListener('keydown', event => {
   if (!event.repeat) hold('computer ' + event.code, computerKeys[event.code], COMPUTER_FORCE);
 });
 addEventListener('keyup', event => letGo('computer ' + event.code));
+// A button clicked with the mouse gives the keyboard back, so that the space bar starts the rhythm and not the button again
+addEventListener('click', event => { if (event.detail) event.target.closest?.('button')?.blur(); });
 
 function leave() {
   fingers.clear();
@@ -2253,7 +2262,7 @@ const INSTRUMENT = 'rokton', STORE = 'soviet-synths:' + INSTRUMENT;
 // What a sound holds, then what the page only remembers. Each: short name in the file, lowest, highest.
 const SOUND_KNOBS = KNOBS.filter(id => !['tempo', 'volume', 'followSpeed'].includes(id)), PRESET_BUTTONS = DRUMS.map(drum => drum + 'Preset');
 const IN_A_SOUND = Object.fromEntries([...SOUND_KNOBS, ...PRESET_BUTTONS].map(id => [id, [id, 0, 1]]));
-const REMEMBERED = { volume: ['vol', 0, 1], tempo: ['tempo', 40, 240], pattern: ['rhythm', 0, 15], part: ['part', 0, 2], mono: ['mono', 0, 1], followSpeed: ['pace', 0, 1] };
+const REMEMBERED = { volume: ['vol', 0, 1], tempo: ['tempo', 20, 300], pattern: ['rhythm', 0, 15], part: ['part', 0, 2], mono: ['mono', 0, 1], followSpeed: ['pace', 0, 1] };
 const EVERYTHING = { ...IN_A_SOUND, ...REMEMBERED };
 const MENUS = { 'wheel-range': 'mbr', 'midi-channel': 'mch' };
 
@@ -2461,9 +2470,9 @@ const METERS = {
 const GRIDS = { 'Off': 0, '8th notes': 1 / 2, '8th triplets': 1 / 3, '16th notes': 1 / 4, '16th triplets': 1 / 6 };
 const EARLY = 0.5;                                      // an 8th note: what is played this late in the count-in belongs to beat 1
 const LOOP_STORE = STORE + ':loop', LOOPS_STORE = STORE + ':loops';      // the one at hand, and those saved by name
-const LOOP_KNOBS = new Set([...SOUND_KNOBS, ...PRESET_BUTTONS, 'volume', 'tempo', 'rhythm', 'pattern', 'part']);
+const LOOP_KNOBS = new Set([...SOUND_KNOBS, ...PRESET_BUTTONS, 'volume', 'rhythm', 'pattern', 'part']);
 
-const loop = { name: '', saved: false, bars: 4, meter: '4/4', tempo: 100, quantize: 0, click: 1, clickVolume: 0.6, layers: [], ...readLoop() };
+const loop = { name: '', saved: false, bars: 4, meter: '4/4', tempo: 110, quantize: 0, click: 1, clickVolume: 0.6, layers: [], ...readLoop() };
 let cleared = null;                                     // the layers that Clear took away
 let nextId = 1 + Math.max(0, ...loop.layers.flatMap(layer => layer.notes.map(note => note.id)));
 let growing = null;                                     // the layer of this time round, and which time that is
@@ -2660,6 +2669,8 @@ function followLoop({ knobs, keys }) {
 
 let clickTimer = 0, nextClick = 0, clicks = null;
 
+let rhythmBefore = 0;                                   // was the rhythm already running when the loop began?
+
 async function startLoop(recording) {
   if (!audio) send({ watch: watching() });
   while (audio && !engine) await new Promise(done => setTimeout(done, 20));
@@ -2671,6 +2682,8 @@ async function startLoop(recording) {
   notBefore.clear();
   sendLoop();
   const curves = flatCurves();
+  rhythmBefore = settings.rhythm;
+  if (loop.withRhythm && !curves.rhythm) curves.rhythm = [[0, 1]];
   putKnobs(Object.fromEntries(Object.entries(curves).map(([name, points]) => [name, points[0][1]])));
   tellTransport();
   nextClick = recording ? -METERS[loop.meter][1].length : 0;
@@ -2683,9 +2696,11 @@ const tellTransport = () => send({ transport: { start: transport.start, quarter:
 function stopLoop() {
   if (!transport) return;
   finishLayers();
+  const startedRhythm = loop.withRhythm || flatCurves().rhythm;
   transport = null;
   clearInterval(clickTimer);
   send({ transport: null });
+  if (startedRhythm && !rhythmBefore) change({ rhythm: 0 });    // the loop started it, so it ends with the loop
   showLoop();
 }
 
@@ -2707,8 +2722,17 @@ function scheduleClicks() {
   }
 }
 
+// The rhythm and the loop share one tempo. The knob counts quarter notes; the loop counts dotted ones in 6/8, 9/8 and 12/8.
+const tempoOfLoop = quarters => Math.round(quarters / METERS[loop.meter][2]);
+const quartersPerMinute = () => Math.min(300, Math.max(20, 60 / quarterSeconds()));
+function shareTempo() {
+  settings.tempo = quartersPerMinute();
+  if (audio) send({ knobs: { tempo: settings.tempo } });
+  showControls();
+}
+
 function setTempo(tempo) {
-  loop.tempo = tempo;
+  loop.tempo = Math.min(300, Math.max(20, tempo));
   if (transport) {                                      // carry on from the same place
     const now = audio.currentTime + 0.05, at = (now - transport.start) / transport.quarter;
     transport.quarter = quarterSeconds();
@@ -2737,6 +2761,7 @@ function clearLoop() {
   const layers = loop.layers;
   loop.layers = [];
   loop.name = '';
+  loop.withRhythm = 0;
   growing = null;
   for (const move of turning.values()) clearTimeout(move.timer);
   turning.clear();
@@ -2819,7 +2844,9 @@ async function renderLoop(seamless) {
   const rounds = seamless ? Math.ceil(8 / seconds) + 1 : 1;                    // the loop is taken once earlier rounds ring in it
   const total = lead + rounds * seconds + (seamless ? 0.1 : TAIL);
   const context = new OfflineAudioContext(2, Math.ceil(total * rate), rate);
-  const curves = flatCurves(), first = Object.fromEntries(Object.entries(curves).map(([name, points]) => [name, points[0][1]]));
+  const curves = flatCurves();
+  if (loop.withRhythm && !curves.rhythm) curves.rhythm = [[0, 1]];
+  const first = Object.fromEntries(Object.entries(curves).map(([name, points]) => [name, points[0][1]]));
   await soundIn(context, context.destination, photo => {
     if (photo.progress) showProgress(photo.progress / total);
   }, [{ knobs: { ...settings, ...first } }, { loop: { notes: flatNotes(), curves } }, { transport: { start: lead, quarter, length: loopLength(), once: !seamless } }]);
@@ -2894,7 +2921,7 @@ function exportMidi() {
 
 // --- saved loops: the bars and layers, and every setting of the synth, under a name
 
-const LOOP_SOUND = Object.fromEntries(Object.entries(EVERYTHING).filter(([name]) => name !== 'followSpeed'));
+const LOOP_SOUND = Object.fromEntries(Object.entries(EVERYTHING).filter(([name]) => !['followSpeed', 'tempo'].includes(name)).concat([['rhythm', ['run', 0, 1]]]));
 
 function savedLoops() {
   try { return JSON.parse(localStorage.getItem(LOOPS_STORE)).filter(entry => cleanName(entry?.name) && checkLoop(entry.loop)); } catch { return []; }
@@ -2906,7 +2933,7 @@ function storeLoops(list) {
 function thisLoop(name) {
   const start = Object.fromEntries(Object.entries(flatCurves()).map(([knob, points]) => [knob, points[0][1]]));
   const { bars, meter, tempo, quantize, layers } = loop;
-  return { name, loop: { name, bars, meter, tempo, quantize, layers }, sound: pack({ ...settings, ...start }, LOOP_SOUND) };
+  return { name, loop: { name, bars, meter, tempo, quantize, layers }, sound: pack({ ...settings, rhythm: settings.rhythm || loop.withRhythm || 0, ...start }, LOOP_SOUND) };
 }
 function freeName(name, list) {
   let free = name;
@@ -2931,7 +2958,10 @@ function openLoop(entry) {
   Object.assign(loop, checkLoop(entry.loop), { name: cleanName(entry.name), saved: true, click: loop.click, clickVolume: loop.clickVolume });
   cleared = growing = null;
   nextId = 1 + Math.max(0, ...loop.layers.flatMap(layer => layer.notes.map(note => note.id)));
-  change(unpack(entry.sound ?? {}, LOOP_SOUND));
+  const { rhythm = 0, ...sound } = unpack(entry.sound ?? {}, LOOP_SOUND);
+  loop.withRhythm = rhythm;                             // starts together with the loop
+  change({ ...sound, rhythm: 0 });
+  shareTempo();
   saveLoop();
   showLoop();
   say(`Opened “${loop.name}”.`);
@@ -2983,8 +3013,8 @@ $('loop-click-volume').addEventListener('input', () => {
   saveLoop();
 });
 $('loop-bars').addEventListener('change', () => { loop.bars = Math.max(1, Math.min(128, Math.round(+$('loop-bars').value) || loop.bars));  loopChanged(); });
-$('loop-meter').addEventListener('change', () => { loop.meter = $('loop-meter').value;  loopChanged();  $('loop-meter').blur(); });
-$('loop-tempo').addEventListener('change', () => { setTempo(Math.max(20, Math.min(300, +$('loop-tempo').value.replace(',', '.') || loop.tempo)));  showLoop(); });
+$('loop-meter').addEventListener('change', () => { loop.meter = $('loop-meter').value;  shareTempo();  loopChanged();  $('loop-meter').blur(); });
+$('loop-tempo').addEventListener('change', () => { setTempo(Math.max(20, Math.min(300, +$('loop-tempo').value.replace(',', '.') || loop.tempo)));  shareTempo();  showLoop(); });
 $('loop-quantize').addEventListener('change', () => { loop.quantize = +$('loop-quantize').value;  loopChanged();  $('loop-quantize').blur(); });
 for (const id of ['loop-bars', 'loop-tempo']) $(id).addEventListener('keydown', event => { if (event.key === 'Enter') $(id).blur(); });
 $('loop-list').addEventListener('change', () => {
@@ -3611,7 +3641,7 @@ const knobFlow = (R, top, slider, bottom, above) => m => {
   part('R43', 'upright', 540, 440, NOISE.R43, null, 'Limits the Filter knob at the other end.', { ground: 1 });
   net('knobFilter', [570, 350, 620, 350]);
   part('R27', 'resistor', 660, 350, NOISE.R27, null, 'Turns the voltage of the knob into the small current that sets the speed of DA6 and DA8. R38 does the same for DA8.');
-  net(V12 - 0.7, [700, 350, 740, 350]);
+  net(V12 - 0.2, [700, 350, 740, 350]);
   part('Speed', 'stub', 740, 350, 'speed of DA6 and DA8', null, 'This current sets how fast the two amplifiers can follow.');
 }
 
@@ -4350,6 +4380,8 @@ if (last?.v) {
   if (valuesOf(String(last.sel))) chosen = String(last.sel);
   Object.assign(settings, unpack(last.v, EVERYTHING));
 }
+if (loop.layers.length) settings.tempo = quartersPerMinute(); else loop.tempo = tempoOfLoop(settings.tempo);
+showLoop();
 showControls();
 showSound();
 ready = true;
