@@ -209,7 +209,9 @@ The instruments keep their original colors in the default design, but the case d
 
 Under the direction of Ernie Bird, who also tested the results, published schematics, service manuals and data on electronic components were analyzed, taken apart and turned into code with the assistance of large language models (LLMs).
 
-The simulation of the analogue circuits is written out in plain JavaScript, with the mathematics explained in the comments. No AI is used to emulate the circuits or to generate the sound. The author does not support AI-generated music.
+The simulation of the analogue circuits is written out in plain JavaScript, with the mathematics explained in the comments.
+
+**No AI is used to emulate the circuits or to generate the sound. The author does not support AI-generated music.**
 
 ## License
 

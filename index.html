@@ -81,8 +81,8 @@ body::before {
   background: repeating-linear-gradient(#0000 0 137px, var(--ink) 137px 139px);
 }
 /* Slanted lettering belongs to the drawing: titles, dimensions, the title block. Controls are upright. */
-h1, h2, h3, button, select, input[type=text], label, .title-block, .dimension { font-family: var(--lettering); }
-h1, h2, h3, .title-block, .dimension { font-style: italic; }
+h1, h2, h3, button, select, input[type=text], label, .dimension { font-family: var(--lettering); }
+h1, h2, h3, .dimension { font-style: italic; }
 .case h3 { font-style: normal; }
 h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.1; text-wrap: balance; }
 h1 { font-size: clamp(32px, 5vw, 54px); letter-spacing: .02em; }
@@ -138,16 +138,6 @@ label { font-size: 18px; font-weight: 600; }
 .in-modern { display: none; }
 
 /* title block, bottom right as on the real thing */
-.title-block { display: grid; grid-template-columns: 7.2em minmax(0, 1fr) minmax(0, 1.5fr) 7em; width: min(100%, 720px); margin: 34px 0 0 auto; border: 3px solid var(--ink); font-size: 18px; font-weight: 500; line-height: 1.25; }
-.title-block > * { margin: 0; padding: 7px 11px; border: solid var(--ink); border-width: 0 0 2px 2px; }
-.title-block dt { grid-column: 1; border-left: 0; }
-.title-block dd { grid-column: 2; font-weight: 600; }
-.title-block dt:nth-of-type(4), .title-block dd:nth-of-type(4) { border-bottom: 0; }
-.title-block .name { grid-area: 1 / 3 / 4 / 4; display: grid; place-content: center; border-width: 0 0 3px 3px; font-size: 40px; font-weight: 600; line-height: 1.05; text-align: center; }
-.title-block .name small { font-size: 19px; font-weight: 500; }
-.title-block .sheet { grid-area: 1 / 4 / 4 / 5; display: grid; place-content: center; border-width: 0 0 3px 2px; text-align: center; }
-.title-block .sheet b { font-size: 34px; }
-.title-block .more { grid-area: 4 / 3 / 5 / 5; border-width: 0 0 0 3px; }
 
 @media (max-width: 720px) {
   body { width: auto; margin: 54px 8px 8px; border-width: 3px; }
@@ -155,12 +145,6 @@ label { font-size: 18px; font-weight: 600; }
   .case { margin-inline: -4px; }
   .trace { grid-template-columns: minmax(0, 1fr); }
   .trace canvas { height: 74px; }
-  .title-block { grid-template-columns: 6em minmax(0, 1fr) minmax(0, 1fr); font-size: 16px; }
-  .title-block .name { grid-area: 1 / 3 / 4 / 4; font-size: 27px; }
-  .title-block .name small { font-size: 15px; }
-  .title-block .sheet { grid-area: 4 / 3 / 5 / 4; display: block; border-width: 0 0 0 3px; }
-  .title-block .sheet b { font-size: inherit; }
-  .title-block .more { grid-area: 5 / 1 / 6 / 4; border-width: 3px 0 0; }
 }
 
 /* one drawing for each synth */
@@ -230,7 +214,7 @@ button:focus-visible { outline-offset: 3px; }
 .looks span { display: flex; gap: 6px; }
 .looks button { min-height: 34px; padding: 3px 12px; font-size: 14px; }
 button[aria-pressed=true] { background: #fff; color: #15181b; }
-.title-block, .in-retro { display: none; }
+.in-retro { display: none; }
 section { padding: clamp(24px, 4vw, 48px) max(3vw, 16px); }
 section > div, .synth > div { max-width: 1240px; margin: auto; }
 header { padding-top: 62px; }
@@ -331,7 +315,7 @@ addEventListener('pageshow', lookAgain);
 </div>
 <header><section><div>
   <h1>Rare Analogue Synths</h1>
-  <p class="by">Simulated from their schematics by <a href="https://imerniebird.com">Ernie&nbsp;Bird</a></p>
+  <p class="by">Simulated from their schematics</p>
   <p>Each page calculates the original circuit in your browser as you play. The aim is to reproduce each circuit as closely as the available schematics and recordings allow, and between 88% and 100% of the parts in each schematic are calculated individually. Use a mouse, touch, computer keys or, in Chrome and Edge, a MIDI keyboard. The first five come from Soviet and Ukrainian factories.</p>
 </div></section></header>
 
@@ -394,16 +378,7 @@ addEventListener('pageshow', lookAgain);
   </div>
   <p id="status" role="status"></p>
   <p>The instruments keep their original colors, but the case designs are new, and these pages aren’t affiliated with the makers.</p>
-  <dl class="title-block">
-    <dt>Made</dt><dd>1970s to 1990s</dd>
-    <dt>Origin</dt><dd>Soviet Union, Ukraine</dd>
-    <dt>Code</dt><dd>plain JavaScript</dd>
-    <dt>Developed by</dt><dd><a href="https://imerniebird.com">Ernie&nbsp;Bird</a></dd>
-    <dd class="name">Rare Analogue Synths<small>contents</small></dd>
-    <dd class="sheet">Sheets <b>5</b></dd>
-    <dd class="more">Simulated from the schematics, 2026</dd>
-  </dl>
-  <p class="credit">Rare Analogue Synths, developed by <a href="https://imerniebird.com">Ernie&nbsp;Bird</a>. © 2026, <a href="https://github.com/ernie-bird/rare-analogue-synths-emulated/blob/main/LICENSE">MIT License</a>. <a href="https://github.com/ernie-bird/rare-analogue-synths-emulated">Source code</a>. <a href="llm-disclaimer.html">LLM disclaimer</a></p>
+  <p class="credit">Rare Analogue Synths, developed by <a href="https://imerniebird.com">Ernie&nbsp;Bird</a>. © 2026, <a href="https://github.com/ernie-bird/rare-analogue-synths-emulated/blob/main/LICENSE">MIT License</a>. <a href="https://github.com/ernie-bird/rare-analogue-synths-emulated">Source code</a>. <a href="llm-disclaimer.html">Research and LLM disclaimer</a></p>
 </div></section>
 
 
