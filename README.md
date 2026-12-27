@@ -45,6 +45,37 @@ A capacitor stores charge, so its voltage depends on what happened a moment earl
 
 In a transistor, an extra 0.06 volts between two of its pins (base and emitter) gives about ten times more current. Because of this relation, the equations for the whole circuit can't be solved in one step. The program makes an estimate, checks how far the currents are from adding up to zero, and corrects the estimate until the error is below a set limit. This is called Newton's method. It usually takes two or three rounds, because each step starts from the result of the previous one.
 
+## From the schematic to the code
+
+The brass filter of the EM-25 is shown below in three forms: the original sheet, the drawing on the page and the code. It has five pairs of transistors, D13 to D17, stacked like a ladder, with the capacitors C18 to C21 between them.
+
+**1. The original schematic.** Part of the brass board, from the service documentation of the EM-25. The capacitors are marked 0.047 мкФ, which is 47 nF.
+
+<img src="em-25-filter-schematic.jpg" width="330" alt="Scan of the original schematic of the EM-25 brass filter">
+
+**2. The drawing on the page.** The same parts while a note plays. The dots show the current. The resistors that supply the steady voltages are left out here, and D11 and D12 are drawn as one amplifier.
+
+<img src="em-25-filter-drawing.png" width="600" alt="The same filter as drawn on the EM-25 page, with dots showing the current">
+
+**3. The code.** Each `tanh` describes how one pair of transistors divides its current. Each line with an `m` belongs to one capacitor and shows how far the latest estimate is from the right answer. The program corrects the estimate a few times for every step of the sound.
+
+```js
+// the printed value, in section 3
+C18: 47*nF,   // C18 to C21, the ladder
+
+// the calculation, in section 4 (shortened). x1 to x4 are the voltages across C21 to C18
+const x0 = (vIn + held) / unit + this.ladderError - back * x4, t0 = Math.tanh(x0);
+const t1 = Math.tanh(x1), t2 = Math.tanh(x2), t3 = Math.tanh(x3), t4 = Math.tanh(x4);
+
+// how far each rung misses: x = memory + g * (tanh below - tanh here)
+const m1 = memory[0] + g * (t0 - t1) - x1;
+const m2 = memory[1] + g * (t1 - t2) - x2;
+const m3 = memory[2] + g * (t2 - t3) - x3;
+const m4 = memory[3] + g * (t3 - t4) - x4;
+```
+
+The scan also shows how the sheets had to be interpreted. The second voltage from the top looks like 8 V. The resistors R65 to R68 are all 1 kΩ, so the voltages between them have to be evenly spaced: 7.5, 6, 4.5, 3 and 1.5 V. The simulation uses 6 V.
+
 ## The instruments
 
 ### EM-25
@@ -102,12 +133,14 @@ The Rokton has five drums with the same circuit, a cymbal and a hi-hat. All seve
 
 ## Accuracy
 
+Each synth starts from its schematics, and from its manual where one was found. Most of them come from the [Museum of Soviet Synthesizers](http://www.ruskeys.net/). Part numbers and values are copied from the sheets, and the code uses the same numbers, so a part can be looked up in both.
+
 The simulations use the values printed on the schematics wherever they were available. Other values had to be estimated or matched to recordings:
 
 - The schematics don't give the exact properties of each transistor, so typical figures are used.
-- The Simona's tuning capacitor is set 2.7% above its printed value, which is within the tolerance of the part.
+- The Simona's tuning capacitor is set 2.7% above its printed value, which is within the tolerance of the part. One resistor, R33, is set 2.9% above its printed value to bring the highest notes into tune.
 - No recording of a real EMI was available, so its octave and its 9-volt supply are assumptions.
-- The vibrato speed and depth of the Yunost-75 are matched to recordings.
+- The vibrato speed and depth of the Yunost-75 are matched to recordings, because the printed values give a slower vibrato than the recordings have.
 - In the Rokton, the pitches of the ten cymbal tones were measured in a recording, because the table for the divider chips isn't published. Two hi-hat capacitors and the balance between drums and cymbals are also set to match recordings.
 - Parts that only switch or divide, such as the divider chips in the EM-25, are simulated by their function. The preamps and dividers of the Yunost-75 are treated the same way.
 
@@ -171,6 +204,12 @@ Schematics and history come from the [Museum of Soviet Synthesizers](http://www.
 - 1965 Yunost photo: Vladimir Galin, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Exposure_of_outdated_musical_instruments.jpg), public domain, cropped
 
 The instruments keep their original colors in the default design, but the case designs are new. The project isn't affiliated with the makers.
+
+## LLM disclaimer
+
+Under the direction of Ernie Bird, who also tested the results, published schematics, service manuals and data on electronic components were analyzed, taken apart and turned into code with the assistance of large language models (LLMs).
+
+The simulation of the analogue circuits is written out in plain JavaScript, with the mathematics explained in the comments. No AI is used to emulate the circuits or to generate the sound. The author does not support AI-generated music.
 
 ## License
 
