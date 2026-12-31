@@ -979,7 +979,7 @@ addEventListener('pageshow', lookAgain);
       <p><b>Year:</b> not certain. One collector gives 1982 as the likely start of production, while two articles about single units give 1986.</p>
       <p><b>Factory:</b> the Formanta radio plant in Kachkanar, in the Sverdlovsk region of the Urals. The Polivoks synthesizer comes from the same plant, and the noise filter of the Rokton uses the same idea: two slow amplifiers without capacitors.</p>
       <p><b>Designers:</b> engineer Igor Fedoseev, designer Sergey Naumov.</p>
-      <p>Sources: <a href="http://www.ruskeys.net/">Museum of Soviet Synthesizers</a> (makers, panel, recordings), <a href="http://rw6ase.narod.ru/index1/muzykal/emi_prof/rokton.html">rw6ase.narod.ru</a> (1982), <a href="https://www.matrixsynth.com/2007/11/formanta-rokton-uds.html">Matrixsynth</a> (1986, English panel).</p>
+      <p>Sources: <a href="http://www.ruskeys.net/">Museum of Soviet Synthesizers</a> (makers, panel, recordings), <a href="http://rw6ase.narod.ru/index1/muzykal/emi_prof/rokton.html">rw6ase.narod.ru</a> (1982), <a href="https://www.matrixsynth.com/2007/11/formanta-rokton-uds.html">Matrixsynth</a> (1986, English panel). Recordings used for comparison: <a href="https://www.youtube.com/watch?v=mHP_kItWZiw">Hainbach</a> and WC Olo Garb (syntezatory.net.pl).</p>
     </div>
   </div>
   </details>
@@ -993,15 +993,15 @@ addEventListener('pageshow', lookAgain);
     </div>
     <div>
       <h3>Compared with recordings</h3>
-      <p>Three recordings of an original were available. The knob positions in them aren’t known, so the best fitting ones were searched for. With those, the pitch of a falling drum stays within a third of a semitone of the recording at every point measured, and its loudness within 1 dB. The preset sounds of the three toms agree within a tenth of a semitone and 1 dB.</p>
+      <p>The factory sounds are set to match one original, heard in a video by Hainbach. In a Samba from its rhythm unit, the loudness in each part of the sound differs from the recording by about 2 dB on average. In parts of the video that weren’t used for the matching, where he switches between rhythms, the difference is 4 to 5 dB. The small and middle toms of a second original came out with nearly the same settings.</p>
     </div>
     <div>
       <h3>Taken from recordings</h3>
-      <p>The ten tones of the cymbal come from divider chips whose table of ratios isn’t published, so their pitches were measured. Two capacitors of the hi-hat differ from the printed value, because the recorded hi-hat is brighter than that value gives. The balance between drums and cymbals follows the recordings too.</p>
+      <p>The ten tones of the cymbal come from divider chips whose table of ratios isn’t published, so their pitches were measured. One resistor of the hi-hat differs from the printed value, because the recorded hi-hats fade faster than that value gives. The slight unevenness of the tone and its highest note, near 1,900 Hz, were also set from recordings, and so were the trimmers of all five drum presets. The balance between drums and cymbals follows the recordings too.</p>
     </div>
     <div>
       <h3>Estimated</h3>
-      <p>The force of a hit, the range of the Filter knob and how much the noise filter rings are chosen to sound like the recordings. The trimmers of the snare and bass drum presets aren’t documented and were set by judgment. The rhythms are read from the printed notation; two notes of Slow rock lie under a hole in the paper and are a guess.</p>
+      <p>The force of a hit, the range of the Filter knob and how much the noise filter rings are chosen to sound like the recordings. The rhythms are read from the printed notation; two notes of Slow rock lie under a hole in the paper and are a guess.</p>
     </div>
     <div>
       <h3>Left out</h3>
@@ -1049,7 +1049,8 @@ const ENVELOPE = { R49: 300, C19: 10*u, R3: 100*k, R50: 22*k, PULSE: 0.010, HIGH
 // Drum board 2: tone, noise, balance, accent
 const TONE = { R2: 47*k, R4: 47*k, R9: 100*k, R10: 10*k, R11: 23.3*k, R12: 100*k, R13: 100*k,
   C1: 3300*p, R15: 51*k, R18: 51.1*k, R16: 51.1*k, R17: 5.11*k, R19: 5.11*k, SWING: 8,
-  R51: 6.8*k, R49: 4.2*k, R47: 300, R50: 300, SINE: 3 };
+  R51: 6.8*k, R49: 4.2*k, R47: 300, R50: 300, SINE: 3,
+  UNEVEN: 0.02, HIGHEST: 11.5 };      // both from recordings: the wave leans to one side, and the highest note is near 1940 Hz
 const NOISE = { R28: 2.4*k, R29: 33*k, R31: 47*k, R30: 47*k, R80: 47*k, R32: 1*k, R33: 47*k, R36: 1*k,
   R27: 150*k, R41: 1.3*k, R6: 47*k, R43: 24*k, C11: 0.01*u, R81: 1*M, HERTZ_PER_AMP: 12*k / 48e-6, R26: 0.35 };
 const MIX = { R5: 100*k, R34: 13*k, R39: 27*k, R35: 13*k, R40: 27*k, R66: 100*k, R65: 3.6*k, R7: 47*k, R62: 27*k };
@@ -1062,18 +1063,17 @@ const NOISE2 = { HERTZ: [717.44, 761.58, 807.03, 855.22, 906.15, 959.73, 1017.21
 
 const CYMBAL = { R28: 470*k, R27: 4.7*k, R46: 18*k, R52: 2.4*k, R53: 33*k, C15: 1800*p, C16: 1800*p, C17: 1000*p, R67: 47*k,
   R61: 100, C23: 10*u, R60: 1.3*k, VT6: 2.4, R63: 22*k, R2: 47*k, FULL: 8 };
-// C21 and C22 read 1800 pF on the schematic. The hi-hat in the recordings is brighter, and 1300 pF matches it within 1 to 2 dB.
-const HIHAT = { R49: 470*k, R48: 4.7*k, R57: 22*k, R59: 3.3*k, R62: 47*k, C21: 1300*p, C22: 1300*p, C23: 1000*p, R66: 47*k,
-  R37: 300, C17: 10*u, R36: 10*k, R38: 2.4*k, FULL: 8 };
+const HIHAT = { R49: 470*k, R48: 4.7*k, R57: 22*k, R59: 3.3*k, R62: 47*k, C21: 1800*p, C22: 1800*p, C23: 1000*p, R66: 47*k,
+  R37: 300, C17: 10*u, R36: 10*k, R38: 1.6*k, FULL: 8 };       // R38 reads 2.4 kΩ, but the closed hi-hat of two originals fades faster
 
-// Trimmers inside the case set each drum’s second sound. Their positions aren’t on the schematic.
-// The three toms are set to match a recording of the original; snare and bass drum are a guess.
+// Trimmers inside the case set each drum’s second sound. Their positions aren’t on the schematic, so all five
+// drums are set to match recordings of one original. The toms of a second original came out nearly the same.
 const PRESETS = {
-  snare:  { tone: 0.850, range: 0.508, length: 0.420, balance: 0.16, filter: 0.44, accent: 0.60 },
-  small:  { tone: 0.8578, range: 0.5014, length: 0.112, balance: 1.00, filter: 0.44, accent: 0.12 },
-  middle: { tone: 0.8832, range: 0.5010, length: 0.137, balance: 1.00, filter: 0.44, accent: 0.12 },
-  big:    { tone: 0.9076, range: 0.4998, length: 0.172, balance: 1.00, filter: 0.44, accent: 0.12 },
-  bass:   { tone: 0.936, range: 0.504, length: 0.330, balance: 1.00, filter: 0.44, accent: 0.10 },
+  snare:  { tone: 0.8778, range: 0.5023, length: 0.1050, balance: 0.0496, filter: 0.8823, accent: 0.9755 },
+  small:  { tone: 0.8590, range: 0.5027, length: 0.1219, balance: 0.9768, filter: 0.9430, accent: 0.9913 },
+  middle: { tone: 0.8858, range: 0.5031, length: 0.1665, balance: 0.9841, filter: 0.8931, accent: 0.5717 },
+  big:    { tone: 0.9131, range: 0.5065, length: 0.2814, balance: 0.9934, filter: 0.8382, accent: 0.9223 },
+  bass:   { tone: 0.9190, range: 0.5040, length: 0.0993, balance: 0.9936, filter: 0.5388, accent: 0.4176 },
 };
 
 // The resistors from each volume knob to the left and right output. Those of the drums (R46, R47) have
@@ -1202,17 +1202,18 @@ class Pad {
 /* ---- TONE
    A triangle whose speed follows a voltage, bent into a sine by a pair of transistors. ---- */
 
-const SHAPE = (() => {                                  // DA10: current out for each voltage in, with R50 between the emitters
+const shape = uneven => {                               // DA10: current out for each voltage in, with R50 between the emitters
   const table = new Float64Array(1025), drive = TONE.SWING / 2 * TONE.R47 / (TONE.R51 + TONE.R49 + TONE.R47), tail = 0.36e-3;
   for (let i = 0; i <= 1024; i++) {
-    const v = drive * (i / 512 - 1);
+    const v = drive * (i / 512 - 1) + uneven;
     let y = 0;
     for (let step = 0; step < 60; step++) y += (Math.tanh((v - y * tail * TONE.R50 / 2) / (2 * VT)) - y) * 0.35;
     table[i] = y;
   }
-  const top = table[1024];
-  return table.map(y => y / top);
-})();
+  const middle = (table[1024] + table[0]) / 2, top = (table[1024] - table[0]) / 2;      // C-coupled: no steady voltage is left
+  return table.map(y => (y - middle) / top);
+};
+const SHAPE = shape(TONE.UNEVEN);
 
 class Tone {
   constructor(sampleRate) { Object.assign(this, { dt: 1 / sampleRate, triangle: TONE.SWING / 2, up: 1, control: 0, hertz: 0, out: 0 }); }
@@ -1221,7 +1222,7 @@ class Tone {
     // DA2 adds up the knob, the envelope and −12 V. Range adds more or less of the envelope than R11 takes away
     const { R9, R10, R11, R12, R13 } = TONE, knob = V12 * tone + 0.6, fromRange = envelope * range;
     const feedback = R13 * (1 / R9 + 1 / (R10 + R11) + 1 / R12);
-    this.control = limit(fromRange * (1 + feedback) - knob * R13 / R9 - envelope * R13 / (R10 + R11) + (V12 - DIODE) * R13 / R12 + 0.6, RAIL);
+    this.control = limit(fromRange * (1 + feedback) - knob * R13 / R9 - envelope * R13 / (R10 + R11) + (V12 - DIODE) * R13 / R12 + 0.6, TONE.HIGHEST);
     // DA3: C1 charges with one current until 8 V, then VT2 connects R19 and it discharges with the other, down to 0 V
     const volts = Math.max(0, this.control), at3 = volts * TONE.R17 / (TONE.R16 + TONE.R17);
     const charge = (volts - at3) / (TONE.R15 + TONE.R18), discharge = at3 / TONE.R19 - charge;
@@ -1972,7 +1973,7 @@ const SYNTH = [ DRUM(.9, .852, .510, .35, .16, .35, .80, .80),
                 DRUM(.9, .945, .512, .290, 1.0, .24, .40, .72) ];
 const STARTING_POINTS = [
   ['Synth drums', kit(SYNTH)],
-  ['Factory presets', kit(SYNTH.map(drum => ({ ...drum, Preset: 1 })))],
+  ['Factory presets', kit(SYNTH.map((drum, i) => ({ ...drum, Preset: 1, Volume: [.80, .74, .75, .69, .72][i] })), { hihatVolume: .75 })],
   ['Long and deep', kit([ DRUM(.9, .900, .515, .50, .35, .24, .60, .70), DRUM(.9, .930, .515, .52, 1, .24, .15, .60), DRUM(.9, .938, .512, .56, 1, .24, .15, .60), DRUM(.9, .945, .510, .60, 1, .24, .15, .62), DRUM(.9, .950, .506, .52, 1, .24, .25, .72) ], { cymbalLength: 1 })],
   ['Falling', kit([ DRUM(.9, .860, .620, .34, .55, .49, .50, .62), DRUM(.9, .930, .700, .36, 1, .32, .2, .55), DRUM(.9, .935, .640, .38, 1, .32, .2, .56), DRUM(.9, .940, .600, .40, 1, .32, .2, .58), DRUM(.9, .948, .550, .34, 1, .24, .4, .70) ])],
   ['Rising', kit([ DRUM(.9, .860, .470, .34, .45, .44, .50, .66), DRUM(.9, .800, .460, .34, 1, .24, .2, .58), DRUM(.9, .840, .468, .36, 1, .24, .2, .58), DRUM(.9, .870, .475, .38, 1, .24, .2, .60), DRUM(.9, .945, .512, .29, 1, .24, .4, .72) ])],
@@ -3713,12 +3714,12 @@ metal(0, 2000, {
   },
 });
 metal(1880, 2000, {
-  letter: 'h', first: 'DA7', second: 'DA10', gateChip: 'DA9', envelopeChip: 'DA8', follower: 'DA6', note: ' The schematic says 1800 pF. In the recordings the hi-hat is brighter, and this value matches them.',
+  letter: 'h', first: 'DA7', second: 'DA10', gateChip: 'DA9', envelopeChip: 'DA8', follower: 'DA6', note: '',
   names: ['R48', 'R49', 'R57', 'R59', 'C22', 'C21', 'R62', 'C23', 'R66', 'R37', 'VD15', 'C17', 'VD21', 'R50', 'R39', 'R38'],
   gain: [HIHAT.R48, HIHAT.R49], filter: [HIHAT.R57, HIHAT.R59, HIHAT.R62, HIHAT.C21], fill: HIHAT.R37, sides: PAN.hihat,
   volumeText: 'The Volume knob of the hi-hat, R6.',
   empty(add, net) {
-    for (const [name, x, resistor, value, meter, text, other] of [['VD17', 600, 'R36', HIHAT.R36, 'hQuick', 'Empties the capacitor slowly: the open hi-hat.', 'DD2'], ['VD16', 720, 'R38', HIHAT.R38, 'hClosed', 'Empties the capacitor quickly: the closed hi-hat.', 'Pedal']]) {
+    for (const [name, x, resistor, value, meter, text, other] of [['VD17', 600, 'R36', HIHAT.R36, 'hQuick', 'Empties the capacitor slowly: the open hi-hat.', 'DD2'], ['VD16', 720, 'R38', HIHAT.R38, 'hClosed', 'Empties the capacitor quickly: the closed hi-hat. The schematic says 2.4 kΩ, but the hi-hats of two originals fade faster, and this value matches them.', 'Pedal']]) {
       const above = m => Math.max(0, m.hCharge - 0.5);
       add(name, 'diode', x, 420, 'КД521', null, 'Lets the capacitor empty on this way.');
       net(above, [x, 460]);

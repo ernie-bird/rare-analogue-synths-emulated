@@ -11,14 +11,14 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ernie-bird.github.io/rare-analogue-synths-emulated/">
 <meta property="og:title" content="Rare Analogue Synths">
-<meta property="og:description" content="Playable in the browser, simulated from their schematics by Ernie Bird. EM-25, Simona, EMI, Yunost-75 and Rokton.">
+<meta property="og:description" content="Playable in the browser, simulated from their schematics by Ernie Bird. EM-25, Rokton, Simona, EMI and Yunost-75.">
 <meta property="og:image" content="https://ernie-bird.github.io/rare-analogue-synths-emulated/synths-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Drawings of the EM-25, Simona and Yunost-75 keyboards next to part of a circuit diagram">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Rare Analogue Synths">
-<meta name="twitter:description" content="Playable in the browser, simulated from their schematics by Ernie Bird. EM-25, Simona, EMI, Yunost-75 and Rokton.">
+<meta name="twitter:description" content="Playable in the browser, simulated from their schematics by Ernie Bird. EM-25, Rokton, Simona, EMI and Yunost-75.">
 <meta name="twitter:image" content="https://ernie-bird.github.io/rare-analogue-synths-emulated/synths-preview.png">
 <meta name="description" content="Four rare electronic keyboards and a drum synthesizer simulated from their schematics, playable in the browser with mouse, touch, computer keys or MIDI.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Advent+Pro:ital,wght@0,500;0,600;1,500;1,600&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap">
@@ -157,7 +157,7 @@ label { font-size: 18px; font-weight: 600; }
 #status { min-height: 1.5em; font-weight: 700; }
 @media (max-width: 720px) { .synth > div { grid-template-columns: minmax(0, 1fr); } }
 
-/* the recording under the EM-25 */
+/* the recordings under the EM-25 and the Rokton */
 .listen { padding: 0 max(2.6vw, 14px) clamp(20px, 3vw, 34px); }
 .listen > div { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; max-width: 1240px; margin: auto; }
 .listen p { flex: 1 1 260px; margin: 0; }
@@ -231,6 +231,7 @@ header section { padding-block: 0; }
 .synth[href^=rokton] { background: #3b4043; }
 @media (max-width: 640px) { .synth .play { position: static; } }
 .listen { padding: 0 max(3vw, 16px) clamp(20px, 2.6vw, 32px); background: #2b1236; }
+.listen.drums { background: #3b4043; }
 .listen > div { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; max-width: 1240px; margin: auto; }
 .listen p { flex: 1 1 260px; margin: 0; }
 .listen .track { flex: 0 0 100%; height: 6px; border-radius: 3px; background: #fff3; overflow: hidden; }
@@ -316,7 +317,7 @@ addEventListener('pageshow', lookAgain);
 <header><section><div>
   <h1>Rare Analogue Synths</h1>
   <p class="by">Simulated from their schematics</p>
-  <p>Each page calculates the original circuit in your browser as you play. The aim is to reproduce each circuit as closely as the available schematics and recordings allow, and between 88% and 100% of the parts in each schematic are calculated individually. Use a mouse, touch, computer keys or, in Chrome and Edge, a MIDI keyboard. The first five come from Soviet and Ukrainian factories.</p>
+  <p>Each page calculates the original circuit in your browser as you play. The aim is to reproduce each circuit as closely as the available schematics and recordings allow, and between 88% and 100% of the parts in each schematic are calculated individually. Use a mouse, touch, computer keys or, in Chrome and Edge, a MIDI keyboard. All five come from Soviet and Ukrainian factories.</p>
 </div></section></header>
 
 <main>
@@ -334,9 +335,23 @@ addEventListener('pageshow', lookAgain);
     <div class="track" hidden><i></i></div>
     <audio id="demo" src="em-25-demo.mp3" preload="none"></audio>
   </div></div>
+  <a class="synth" href="rokton.html"><div>
+    <div>
+      <h2><span class="in-retro">2. </span>Роктон (Rokton)</h2>
+      <p>Experimental. A Soviet drum synthesizer of the 1980s, from the plant that made the Polivoks. Seven pads, 16 built-in rhythms, and knobs for the pitch, length and noise of every drum.</p>
+      <span class="play">Play Rokton</span>
+    </div>
+    <svg data-look="rokton"></svg>
+  </div></a>
+  <div class="listen drums"><div>
+    <button id="listen-drums" aria-pressed="false">Listen to a demo</button>
+    <p>Eight bars of the built-in Disco rhythm, recorded from the Rokton page while knobs are turned. The snare’s Length knob follows a performance by Ernie Bird. It repeats until you stop it.</p>
+    <div class="track" hidden><i></i></div>
+    <audio id="demo-drums" src="rokton-demo.mp3" preload="none"></audio>
+  </div></div>
   <a class="synth" href="simona.html"><div>
     <div>
-      <h2><span class="in-retro">2. </span>Simona</h2>
+      <h2><span class="in-retro">3. </span>Simona</h2>
       <p>A children’s one-note synth made in Zaporizhzhia, Ukraine, from 1990 to 1995. 32 keys, with timbre and vibrato wheels. The most detailed simulation here, with every transistor calculated, including those inside its timer chip.</p>
       <span class="play">Play Simona</span>
     </div>
@@ -344,7 +359,7 @@ addEventListener('pageshow', lookAgain);
   </div></a>
   <a class="synth" href="emi.html"><div>
     <div>
-      <h2><span class="in-retro">3. </span>ЭМИ (EMI)</h2>
+      <h2><span class="in-retro">4. </span>ЭМИ (EMI)</h2>
       <p>A Soviet children’s one-note keyboard from around 1987, built on germanium transistors. 24 keys, with vibrato and a soft tone switch.</p>
       <span class="play">Play EMI</span>
     </div>
@@ -352,19 +367,11 @@ addEventListener('pageshow', lookAgain);
   </div></a>
   <a class="synth" href="yunost-75.html"><div>
     <div>
-      <h2><span class="in-retro">4. </span>Юность-75 (Yunost-75)</h2>
+      <h2><span class="in-retro">5. </span>Юность-75 (Yunost-75)</h2>
       <p>A Soviet transistor organ of the 1970s. 61 keys, split for two hands, with wah, drum and brushes.</p>
       <span class="play">Play Yunost-75</span>
     </div>
     <svg data-first="36" data-last="96" data-width="980" data-gray="24" data-look="yunost"></svg>
-  </div></a>
-  <a class="synth" href="rokton.html"><div>
-    <div>
-      <h2><span class="in-retro">5. </span>Роктон (Rokton)</h2>
-      <p>Experimental. A Soviet drum synthesizer of the 1980s, from the plant that made the Polivoks. Seven pads, 16 built-in rhythms, and knobs for the pitch, length and noise of every drum.</p>
-      <span class="play">Play Rokton</span>
-    </div>
-    <svg data-look="rokton"></svg>
   </div></a>
 </main>
 
@@ -492,23 +499,87 @@ drawAll();
 addEventListener('lookchange', drawAll);
 
 
-/* ---- THE RECORDING of the EM-25 ---- */
+/* ---- THE DEMOS
+   Two recordings, one at a time. The EM-25 plays once. The drums repeat until you stop them. ---- */
 
-const demo = document.getElementById('demo'), listen = document.getElementById('listen'), track = document.querySelector('.track');
-listen.addEventListener('click', async () => {
-  if (!demo.paused) { demo.pause();  demo.currentTime = 0;  return; }
-  try { await demo.play(); } catch { listen.nextElementSibling.textContent = 'The recording didn’t load. em-25-demo.mp3 belongs in the same folder as this page.'; }
-});
-for (const event of ['play', 'pause', 'ended']) demo.addEventListener(event, () => {
-  const playing = event === 'play';
-  listen.setAttribute('aria-pressed', playing);
-  listen.textContent = playing ? 'Stop' : 'Listen to a demo';
-  track.hidden = !playing;
-  if (playing) requestAnimationFrame(function move() {
-    track.firstElementChild.style.width = `${100 * demo.currentTime / (demo.duration || 1)}%`;
-    if (!demo.paused) requestAnimationFrame(move);
+const PLAYING = [];                                      // the demo that sounds now, if any
+
+function addDemo(button, { start, stop, position }) {
+  const bar = button.parentElement.querySelector('.track');
+  const demo = {
+    end() {
+      if (PLAYING[0] !== demo) return;
+      PLAYING.length = 0;
+      stop();
+      show(false);
+    },
+  };
+  function show(playing) {
+    button.setAttribute('aria-pressed', playing);
+    button.textContent = playing ? 'Stop' : 'Listen to a demo';
+    bar.hidden = !playing;
+    if (playing) requestAnimationFrame(function move() {
+      bar.firstElementChild.style.width = `${100 * position()}%`;
+      if (PLAYING[0] === demo) requestAnimationFrame(move);
+    });
+  }
+  button.addEventListener('click', async () => {
+    if (PLAYING[0] === demo) return demo.end();
+    PLAYING[0]?.end();
+    PLAYING[0] = demo;
+    show(true);
+    try { await start(() => PLAYING[0] === demo); } catch {
+      if (PLAYING[0] !== demo) return;                   // stopped before it had loaded
+      demo.end();
+      const file = button.parentElement.querySelector('audio').getAttribute('src');
+      button.nextElementSibling.textContent = `The recording didn’t load. ${file} belongs in the same folder as this page.`;
+    }
   });
+  return demo;
+}
+
+// The EM-25
+const strings = $('demo');
+const stringsDemo = addDemo($('listen'), {
+  start: () => strings.play(),
+  stop() { strings.pause();  strings.currentTime = 0; },
+  position: () => strings.currentTime / (strings.duration || 1),
 });
+strings.addEventListener('ended', stringsDemo.end);
+
+// The drums: 8 bars of 4 beats at 128 beats per minute. The file goes on into the next round for a second,
+// so the jump back can lie a little after beat 1, where both rounds are the same. MP3 files begin with a short
+// silence of varying length, and this way it doesn't matter.
+const ROUND = 8 * 4 * 60 / 128, JUMP = 0.1;
+const drums = $('demo-drums');
+let context = null, recording = null, player = null, startedAt = 0;
+
+addDemo($('listen-drums'), {
+  async start(wanted) {
+    context ??= new AudioContext();
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';   // iPhones: also with the ringer off
+    context.resume();
+    try {
+      recording ??= await context.decodeAudioData(await (await fetch(drums.src)).arrayBuffer());
+    } catch {                                            // a page opened from a folder may not fetch files
+      if (wanted()) await drums.play();
+      return;
+    }
+    if (!wanted()) return;
+    player = new AudioBufferSourceNode(context, { buffer: recording, loop: true, loopStart: JUMP, loopEnd: JUMP + ROUND });
+    player.connect(context.destination);
+    startedAt = context.currentTime;
+    player.start();
+  },
+  stop() {
+    player?.stop();
+    player = null;
+    drums.pause();
+    drums.currentTime = 0;
+  },
+  position: () => (player ? (context.currentTime - startedAt) % ROUND : drums.currentTime) / ROUND,
+});
+drums.addEventListener('timeupdate', () => { if (drums.currentTime >= ROUND + JUMP) drums.currentTime -= ROUND; });
 
 
 /* ---- BACKUP ---- */

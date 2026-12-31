@@ -6,15 +6,15 @@ Electronic keyboards and a drum synthesizer that can be played in a web browser,
 
 The aim of the project is to reproduce each original circuit as closely as the available schematics and recordings allow. All five simulations follow the original circuits closely. They are built from the individual components of each instrument, and between 88% and 100% of the parts in each schematic are calculated individually.
 
-**[Play them here](https://ernie-bird.github.io/rare-analogue-synths-emulated/)**, or listen to a [recording of the EM-25](em-25-demo.mp3).
+**[Play them here](https://ernie-bird.github.io/rare-analogue-synths-emulated/)**, or listen to a recording of the [EM-25](em-25-demo.mp3) or the [Rokton](rokton-demo.mp3).
 
 | Instrument | What it is | Page |
 |---|---|---|
 | EM-25 (ЭМ-25) | Soviet string synthesizer with organ and brass sections, 1980s | `em-25.html` |
+| Rokton (Роктон) | Soviet drum synthesizer with seven pads and 16 rhythms, 1980s (experimental) | `rokton.html` |
 | Simona | One-note children's synth from Zaporizhzhia, Ukraine, 1990 to 1995 | `simona.html` |
 | EMI (ЭМИ) | Soviet one-note children's keyboard, around 1987 | `emi.html` |
 | Yunost-75 (Юность-75) | Soviet transistor organ with wah, drum and brushes, 1970s | `yunost-75.html` |
-| Rokton (Роктон) | Soviet drum synthesizer with seven pads and 16 rhythms, 1980s (experimental) | `rokton.html` |
 
 ## What the pages do
 
@@ -24,7 +24,7 @@ The aim of the project is to reproduce each original circuit as closely as the a
 - **Record audio** as a 24-bit WAV file.
 - **Save sounds and loops** in the browser or as files.
 
-The EM-25 page also has a **Play demo** button, which plays a loop by Ernie Bird through the simulated circuit.
+The EM-25 page also has a **Play demo** button, which plays a loop by Ernie Bird through the simulated circuit. The front page has a recording of that loop, and eight bars of the Rokton that repeat until stopped.
 
 ## How the simulation works
 
@@ -90,6 +90,19 @@ One oscillator is divided down to produce every note. The notes start as square 
 
 The **Instrument** menu offers the values printed on the schematic and two real EM-25s, one worn and one in good condition. Their tuning, chorus speed, tone and noise were measured from video recordings and compared with the simulation playing the same chords.
 
+### Rokton
+
+This simulation is experimental, and its sound may still change.
+
+The Rokton has five drums with the same circuit, a cymbal and a hi-hat. All seven are calculated all the time, each with its own component values.
+
+- **Hit.** The pad's voltage is amplified, and a capacitor holds its peak until the next hit. This sets the loudness.
+- **Envelope.** Another capacitor fills within ten milliseconds and then empties through the Length knob. Both the loudness and the pitch follow its voltage. The transistor in this path limits the current, so the sound first fades in a straight line and then in a curve. The same shape is visible in recordings of a real unit.
+- **Tone.** A capacitor charges and discharges at an even rate, which gives a triangle wave. A pair of transistors rounds it into something close to a sine wave.
+- **Noise.** A chain of 18 memory cells produces a pattern that repeats about every twelve seconds. The noise filter has no capacitors. It uses two amplifiers that are deliberately slow, and the Filter knob sets how slow they are.
+- **Cymbal and hi-hat.** Ten square waves, each a semitone from the next, are amplified until they clip, and a filter keeps only the highest part.
+- **Rhythms.** The 16 rhythms were stored in a memory chip whose contents aren't documented. They are taken from the notation that came with the machine. The rhythm unit and the loop recorder share one tempo.
+
 ### Simona
 
 This is the most detailed of the simulations. It calculates every transistor, including the 24 inside the timer chip that produces the tone, and it also includes the effects of the battery and the speaker. The chip's inner circuit is taken from the published diagram of the 555, which it copies.
@@ -118,19 +131,6 @@ Twelve oscillators are divided down to all the octaves. They are tuned with the 
 
 No diagram of the tone board was found, so that part is based on the Yunost-73, a related model.
 
-### Rokton
-
-This simulation is experimental, and its sound may still change.
-
-The Rokton has five drums with the same circuit, a cymbal and a hi-hat. All seven are calculated all the time, each with its own component values.
-
-- **Hit.** The pad's voltage is amplified, and a capacitor holds its peak until the next hit. This sets the loudness.
-- **Envelope.** Another capacitor fills within ten milliseconds and then empties through the Length knob. Both the loudness and the pitch follow its voltage. The transistor in this path limits the current, so the sound first fades in a straight line and then in a curve. The same shape is visible in recordings of a real unit.
-- **Tone.** A capacitor charges and discharges at an even rate, which gives a triangle wave. A pair of transistors rounds it into something close to a sine wave.
-- **Noise.** A chain of 18 memory cells produces a pattern that repeats about every twelve seconds. The noise filter has no capacitors. It uses two amplifiers that are deliberately slow, and the Filter knob sets how slow they are.
-- **Cymbal and hi-hat.** Ten square waves, each a semitone from the next, are amplified until they clip, and a filter keeps the part around 10,500 Hz.
-- **Rhythms.** The 16 rhythms were stored in a memory chip whose contents aren't documented. They are taken from the notation that came with the machine. The rhythm unit and the loop recorder share one tempo.
-
 ## Accuracy
 
 Each synth starts from its schematics, and from its manual where one was found. Most of them come from the [Museum of Soviet Synthesizers](http://www.ruskeys.net/). Part numbers and values are copied from the sheets, and the code uses the same numbers, so a part can be looked up in both.
@@ -141,7 +141,7 @@ The simulations use the values printed on the schematics wherever they were avai
 - The Simona's tuning capacitor is set 2.7% above its printed value, which is within the tolerance of the part. One resistor, R33, is set 2.9% above its printed value to bring the highest notes into tune.
 - No recording of a real EMI was available, so its octave and its 9-volt supply are assumptions.
 - The vibrato speed and depth of the Yunost-75 are matched to recordings, because the printed values give a slower vibrato than the recordings have.
-- In the Rokton, the pitches of the ten cymbal tones were measured in a recording, because the table for the divider chips isn't published. Two hi-hat capacitors and the balance between drums and cymbals are also set to match recordings.
+- In the Rokton, the pitches of the ten cymbal tones were measured in a recording, because the table for the divider chips isn't published. One hi-hat resistor, the slight unevenness of the tone, its highest note, the trimmers of the drum presets and the balance between drums and cymbals are also set to match recordings.
 - Parts that only switch or divide, such as the divider chips in the EM-25, are simulated by their function. The preamps and dividers of the Yunost-75 are treated the same way.
 
 ### How much of each circuit is calculated
@@ -163,7 +163,7 @@ The EM-25 and Yunost-75 schematics show the path of one key, not all the keys. T
 - **Simona:** nine notes were compared with a recording of a real instrument. After the overall tuning was matched, each note was within 12 cents of the recording, where 100 cents is one semitone. The loudness of the individual overtones differed by 3 to 4 dB on average, after correcting for the frequency response of the recording. The positions of the wheels in the recording aren't known, so they were estimated.
 - **EM-25:** two real units were compared with the simulation playing the same chords, and the differences in tuning, chorus, tone and noise are available in the **Instrument** menu.
 - **Yunost-75:** the overtones and the vibrato were checked against a recording.
-- **Rokton:** three recordings of a real unit were available. The results are in the table below.
+- **Rokton:** the factory sounds are set to match one real unit, heard in a [video by Hainbach](https://www.youtube.com/watch?v=mHP_kItWZiw). Recordings of other units were used for comparison. The results are in the table below.
 - **EMI:** no recording was available for comparison.
 
 #### Rokton in detail
@@ -171,11 +171,14 @@ The EM-25 and Yunost-75 schematics show the path of one key, not all the keys. T
 | Part | Compared with the recordings |
 |---|---|
 | Falling drum | Pitch within a third of a semitone and loudness within 1 dB at every point measured |
-| Preset toms | Pitch within a tenth of a semitone, loudness within 1 dB |
-| Cymbal and hi-hat | The ten pitches were measured from a recording. Brightness is within about 2 dB |
-| Snare and noise | Similar in shape. The range of the noise filter was set to resemble the recordings |
+| Factory snare | Loudness within about 2 dB, averaged over eight parts of the sound and the first tenth of a second |
+| Factory toms | Pitch within 0.7 of a semitone, and mostly within 0.3 |
+| Factory bass drum | Pitch within about a semitone after the first hundredth of a second, where it starts 1.5 semitones lower than the original |
+| A Samba with all the drums | Loudness within about 2 dB on average, and about 5 dB above 8,000 Hz |
+| Parts of the video that weren't used for the matching | Loudness within 4 to 5 dB on average, while the rhythms are being switched |
+| Noise filter | Shape within 2 to 3 dB at most frequencies |
+| Cymbal | The ten pitches were measured from a recording |
 | Rhythms | Taken from the printed notation. Two notes of Slow rock are missing from the paper and were guessed |
-| Snare and bass drum presets | Not documented, so they were set by judgment |
 | Response to the strength of a hit | Not documented, so it is estimated |
 
 The knob positions in the recordings aren't known, so the best fitting ones were searched for. Some values were also set from the same recordings, which means this isn't an independent test.
@@ -209,12 +212,12 @@ The instruments keep their original colors in the default design, but the case d
 
 Under the direction of Ernie Bird, who also tested the results, published schematics, service manuals and data on electronic components were analyzed, taken apart and turned into code with the assistance of large language models (LLMs).
 
-The simulation of the analogue circuits is written out in plain JavaScript, with the mathematics explained in the comments.
+**The sound is not generated by AI.** All the math is hard-coded in plain JavaScript, where anyone can read it, with comments that explain each step. While you play, your browser calculates the sound from the circuit equations. **The pages contain no AI model and don't connect to one, and they don't use samples of the instruments.**
 
-**No AI is used to emulate the circuits or to generate the sound. The author does not support AI-generated music.**
+**The author does not support AI-generated music.**
 
 ## License
 
 Copyright © 2026 Ernie Bird. The code is available under the [MIT License](LICENSE), which allows anyone to use, change and share it as long as the copyright notice is included.
 
-The license does not cover the demo loop (`em-25-demo.mp3` and the copy built into `em-25.html`) or the EM-25 photo. Both are © Ernie Bird, all rights reserved.
+The license does not cover the EM-25 demo loop (`em-25-demo.mp3` and the copy built into `em-25.html`), the Rokton demo (`rokton-demo.mp3`) or the EM-25 photo. All three are © Ernie Bird, all rights reserved. It also doesn't cover the scan of the original schematic (`em-25-filter-schematic.jpg`), which comes from the factory documentation.
