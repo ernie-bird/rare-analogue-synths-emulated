@@ -2,9 +2,9 @@
 
 [![Drawings of the EM-25, Simona and Yunost-75 keyboards next to part of a circuit diagram](social-preview.png)](https://ernie-bird.github.io/rare-analogue-synths-emulated/)
 
-Electronic keyboards and a drum synthesizer that can be played in a web browser, simulated from their schematics by [Ernie Bird](https://imerniebird.com).
+Electronic keyboards, a drum synthesizer and a small kit synthesizer that can be played in a web browser, simulated from their schematics by [Ernie Bird](https://imerniebird.com).
 
-The aim of the project is to reproduce each original circuit as closely as the available schematics and recordings allow. All five simulations follow the original circuits closely. They are built from the individual components of each instrument, and between 88% and 100% of the parts in each schematic are calculated individually.
+The aim of the project is to reproduce each original circuit as closely as the available schematics and recordings allow. The simulations are built from the individual components of each instrument. Between 88% and 100% of the parts in each schematic are calculated individually, and 77% in the PAiA Gnome, which uses more simplified transistors.
 
 **[Play them here](https://ernie-bird.github.io/rare-analogue-synths-emulated/)**, or listen to a recording of the [EM-25](em-25-demo.mp3) or the [Rokton](rokton-demo.mp3).
 
@@ -15,6 +15,7 @@ The aim of the project is to reproduce each original circuit as closely as the a
 | Simona | One-note children's synth from Zaporizhzhia, Ukraine, 1990 to 1995 | `simona.html` |
 | EMI (ЭМИ) | Soviet one-note children's keyboard, around 1987 | `emi.html` |
 | Yunost-75 (Юность-75) | Soviet transistor organ with wah, drum and brushes, 1970s | `yunost-75.html` |
+| PAiA Gnome | American kit synthesizer played on a strip, from 1974 | `gnome.html` |
 
 ## What the pages do
 
@@ -131,9 +132,20 @@ Twelve oscillators are divided down to all the octaves. They are tuned with the 
 
 No diagram of the tone board was found, so that part is based on the Yunost-73, a related model.
 
+### PAiA Gnome
+
+The Gnome has no keys. A metal probe slides along a strip of conductive vinyl, and a button triggers the sound.
+
+- **Strip.** The strip and four resistors divide the 18 volts of the batteries, and the place of the probe decides how much of it reaches the oscillator, the filter or both. The note marks on the page are calculated from these voltages.
+- **Oscillator.** A capacitor charges and discharges at an even rate. The Skew knob changes the balance between the two, which turns a triangle into a ramp and a square wave into a narrow pulse. Its highest note comes out at 6,040 Hz, and the published descriptions give 6,000 and 6,500 Hz.
+- **Filter.** It lets a band of frequencies through. A field-effect transistor works as a resistor that a voltage can change, and this moves the band. Seven points of the circuit are solved together at every step.
+- **Envelopes.** There are two with almost the same circuit, one for the filter and one for the loudness. The one for the filter can restart itself, which makes the sound sweep again and again.
+
+Five of the starting sounds follow knob drawings in Brice Ward's *Electronic Music Circuit Guidebook*. The internal trimmers are set the way PAiA's assembly manual describes.
+
 ## Accuracy
 
-Each synth starts from its schematics, and from its manual where one was found. Most of them come from the [Museum of Soviet Synthesizers](http://www.ruskeys.net/). Part numbers and values are copied from the sheets, and the code uses the same numbers, so a part can be looked up in both.
+Each synth starts from its schematics, and from its manual where one was found. Most of the schematics come from the [Museum of Soviet Synthesizers](http://www.ruskeys.net/). Part numbers and values are copied from the sheets, and the code uses the same numbers, so a part can be looked up in both.
 
 The simulations use the values printed on the schematics wherever they were available. Other values had to be estimated or matched to recordings:
 
@@ -142,6 +154,7 @@ The simulations use the values printed on the schematics wherever they were avai
 - No recording of a real EMI was available, so its octave and its 9-volt supply are assumptions.
 - The vibrato speed and depth of the Yunost-75 are matched to recordings, because the printed values give a slower vibrato than the recordings have.
 - In the Rokton, the pitches of the ten cymbal tones were measured in a recording, because the table for the divider chips isn't published. One hi-hat resistor, the slight unevenness of the tone, its highest note, the trimmers of the drum presets and the balance between drums and cymbals are also set to match recordings.
+- In the Gnome, the strength of the noise, the transistor that tunes the filter, the resistance of the strip and the grading of its Range knob are estimates. For the resistor R63 the book prints 470 kΩ and the manual 1 MΩ, and the manual is followed.
 - Parts that only switch or divide, such as the divider chips in the EM-25, are simulated by their function. The preamps and dividers of the Yunost-75 are treated the same way.
 
 ### How much of each circuit is calculated
@@ -155,8 +168,9 @@ This table counts the resistors, capacitors, transistors, chips and other compon
 | Rokton | 164 | 96% |
 | EM-25 | 300 | 94% |
 | Yunost-75 | 186 | 88% |
+| PAiA Gnome | 149 | 77% |
 
-The EM-25 and Yunost-75 schematics show the path of one key, not all the keys. The Rokton schematic shows one drum, the cymbal and the hi-hat, and leaves out the timers, the logic gates, the rhythm unit and the power supply. Counted over all the original sheets, its percentage would be lower. In the Yunost-75, amplifiers such as the preamps are each drawn and counted as one simplified part, although the original uses several components for them. The percentages describe how much of the circuit is calculated, and they don't measure how similar the sound is.
+The EM-25 and Yunost-75 schematics show the path of one key, not all the keys. The Rokton schematic shows one drum, the cymbal and the hi-hat, and leaves out the timers, the logic gates, the rhythm unit and the power supply. Counted over all the original sheets, its percentage would be lower. In the Yunost-75, amplifiers such as the preamps are each drawn and counted as one simplified part, although the original uses several components for them. In the Gnome, transistors and diodes that only switch or pass a voltage on are simplified, and so are three of its four amplifiers. The percentages describe how much of the circuit is calculated, and they don't measure how similar the sound is.
 
 ### Comparison with recordings
 
@@ -165,6 +179,7 @@ The EM-25 and Yunost-75 schematics show the path of one key, not all the keys. T
 - **Yunost-75:** the overtones and the vibrato were checked against a recording.
 - **Rokton:** the factory sounds are set to match one real unit, heard in a [video by Hainbach](https://www.youtube.com/watch?v=mHP_kItWZiw). Recordings of other units were used for comparison. The results are in the table below.
 - **EMI:** no recording was available for comparison.
+- **PAiA Gnome:** only videos were found in which it is heard through a loudspeaker, so the sound can't be compared closely. The notes in them lie within the range of the simulation. The simulation was also taken through most of the test steps in the assembly manual, and it behaved as described.
 
 #### Rokton in detail
 
@@ -187,7 +202,7 @@ Each page lists what was calculated, matched and estimated.
 
 ## Light simulation
 
-**Light simulation** is a simplified version for computers that can't run the full one in real time. The page switches to it automatically when that happens. In the notes and chords that were measured, its loudness was within 1.5 dB of the full version. The largest differences are in distorted sounds. The Rokton takes less work to calculate and has only the full version.
+**Light simulation** is a simplified version for computers that can't run the full one in real time. The page switches to it automatically when that happens. In the notes and chords that were measured, its loudness was within 1.5 dB of the full version. The largest differences are in distorted sounds. The Rokton and the Gnome take less work to calculate and have only the full version.
 
 ## Code
 
@@ -201,7 +216,7 @@ Everything is written in plain JavaScript. Each synth is a single HTML file that
 
 ## Credits
 
-Schematics and history come from the [Museum of Soviet Synthesizers](http://www.ruskeys.net/). More sources are linked under **About the original** on each page.
+Most schematics and the history of the Soviet instruments come from the [Museum of Soviet Synthesizers](http://www.ruskeys.net/). The schematics of the Gnome come from Brice Ward's [*Electronic Music Circuit Guidebook*](https://www.worldradiohistory.com/BOOKSHELF-ARH/Technology/Technology-General/Electronic-Music-Circuit-Guidebook-Brice-Ward.pdf), and its parts list from PAiA's [assembly manual](http://www.paia.com/manuals/docs/Gnome_assembly_200.pdf). More sources are linked under **About the original** on each page.
 
 - EM-25 photo: Ernie Bird, 2013, assembled from frames of his own video
 - 1965 Yunost photo: Vladimir Galin, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Exposure_of_outdated_musical_instruments.jpg), public domain, cropped

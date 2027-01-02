@@ -11,16 +11,16 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ernie-bird.github.io/rare-analogue-synths-emulated/">
 <meta property="og:title" content="Rare Analogue Synths">
-<meta property="og:description" content="Playable in the browser, simulated from their schematics by Ernie Bird. EM-25, Rokton, Simona, EMI and Yunost-75.">
+<meta property="og:description" content="Playable in the browser, simulated from their schematics by Ernie Bird. EM-25, Rokton, Simona, EMI, Yunost-75 and PAiA Gnome.">
 <meta property="og:image" content="https://ernie-bird.github.io/rare-analogue-synths-emulated/synths-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Drawings of the EM-25, Simona and Yunost-75 keyboards next to part of a circuit diagram">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Rare Analogue Synths">
-<meta name="twitter:description" content="Playable in the browser, simulated from their schematics by Ernie Bird. EM-25, Rokton, Simona, EMI and Yunost-75.">
+<meta name="twitter:description" content="Playable in the browser, simulated from their schematics by Ernie Bird. EM-25, Rokton, Simona, EMI, Yunost-75 and PAiA Gnome.">
 <meta name="twitter:image" content="https://ernie-bird.github.io/rare-analogue-synths-emulated/synths-preview.png">
-<meta name="description" content="Four rare electronic keyboards and a drum synthesizer simulated from their schematics, playable in the browser with mouse, touch, computer keys or MIDI.">
+<meta name="description" content="Rare electronic keyboards, a drum synthesizer and a small kit synthesizer simulated from their schematics, playable in the browser with mouse, touch, computer keys or MIDI.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Advent+Pro:ital,wght@0,500;0,600;1,500;1,600&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap">
 <!-- one letter: the capital I in Advent Pro looks like a 1 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Semi+Condensed:ital,wght@0,500;0,600;1,500;1,600&display=swap&text=I">
@@ -229,6 +229,7 @@ header section { padding-block: 0; }
 .synth[href^=em-25] { background: #2b1236; }
 .synth[href^=yunost] { background: #18366f; }
 .synth[href^=rokton] { background: #3b4043; }
+.synth[href^=gnome] { background: #2b4050; }
 @media (max-width: 640px) { .synth .play { position: static; } }
 .listen { padding: 0 max(3vw, 16px) clamp(20px, 2.6vw, 32px); background: #2b1236; }
 .listen.drums { background: #3b4043; }
@@ -317,7 +318,7 @@ addEventListener('pageshow', lookAgain);
 <header><section><div>
   <h1>Rare Analogue Synths</h1>
   <p class="by">Simulated from their schematics</p>
-  <p>Each page calculates the original circuit in your browser as you play. The aim is to reproduce each circuit as closely as the available schematics and recordings allow, and between 88% and 100% of the parts in each schematic are calculated individually. Use a mouse, touch, computer keys or, in Chrome and Edge, a MIDI keyboard. All five come from Soviet and Ukrainian factories.</p>
+  <p>Each page calculates the original circuit in your browser as you play. The aim is to reproduce each circuit as closely as the available schematics and recordings allow, and between 77% and 100% of the parts in each schematic are calculated individually. Use a mouse, touch, computer keys or, in Chrome and Edge, a MIDI keyboard. The first five come from Soviet and Ukrainian factories, and the Gnome is American.</p>
 </div></section></header>
 
 <main>
@@ -373,6 +374,14 @@ addEventListener('pageshow', lookAgain);
     </div>
     <svg data-first="36" data-last="96" data-width="980" data-gray="24" data-look="yunost"></svg>
   </div></a>
+  <a class="synth" href="gnome.html"><div>
+    <div>
+      <h2><span class="in-retro">6. </span>PAiA Gnome</h2>
+      <p>A small American synthesizer, sold as a kit from 1974. It has no keys: you slide along a strip and press a button. Triangle, square and noise go through a filter that can sweep by itself. No clean recording of one was found, so a few things about its sound are estimates.</p>
+      <span class="play">Play Gnome</span>
+    </div>
+    <svg data-look="gnome"></svg>
+  </div></a>
 </main>
 
 <section style="border-top: 3px solid var(--ink)"><div>
@@ -408,6 +417,16 @@ const times = (count, draw) => Array.from({ length: count }, (_, i) => draw(i)).
 // Where the keys go in a drawing 700 wide and 260 high, and what surrounds them.
 // Behind is drawn before the keys.
 const LOOKS = {
+  gnome: {
+    behind: box(20, 20, 660, 230, '#16242f', 'var(--frame)', 4) + box(22, 22, 20, 226, '#9a6233') + box(658, 22, 20, 226, '#9a6233')
+      + [[56, 76], [142, 176], [328, 176], [514, 130]].map(([x, w]) => box(x, 34, 2, 110, '#8fa6b8') + box(x + 8, 34, w - 14, 4, '#8fa6b8')).join('')
+      + [[90, 1], [176, 3], [236, 3], [296, 2], [362, 3], [422, 3], [482, 0], [548, 3], [608, 3]].map(([x, rows]) => times(2, k => rows >> k & 1
+        ? `<circle cx="${x}" cy="${66 + 48 * k}" r="17" fill="#0c0f12"/><circle cx="${x}" cy="${66 + 48 * k}" r="8.5" fill="#cfd3d4"/>` + box(x - 1.5, 50 + 48 * k, 3, 9, '#fff') : '')).join('')
+      + [[72, 1], [100, 0], [470, 0], [471, 1]].map(([x, on]) => box(x, x < 200 ? 98 : x === 470 ? 62 : 90, x < 200 ? 22 : 26, 18, on ? '#e9e6da' : '#0f1b24')).join('')
+      + box(56, 160, 84, 76, '#b3261e') + box(152, 160, 494, 76, '#08090a', '#33444f', 2)
+      + times(29, i => box(162 + 17 * i, i % 7 ? 224 : 206, i % 7 ? 1.5 : 2.5, i % 7 ? 11 : 29, i % 7 ? '#5d6c76' : '#b9c6cf')) + box(371, 156, 6, 84, '#e8b23a'),
+    label: 'Drawing of the case with its knobs, the Trigger button and the strip',
+  },
   rokton: {
     behind: box(20, 20, 660, 230, '#3b3d40', 'var(--frame)', 4)
       + times(5, i => box(40 + 84 * i, 34, 2, 112, '#f2f2ee') + box(48 + 84 * i, 34, 66, 4, '#f2f2ee')
@@ -478,6 +497,11 @@ function drawCase(svg) {
 
 // The modern look shows only the keys, all on one scale, so the same note sits in the same place.
 function drawKeys(svg) {
+  if (svg.dataset.look === 'gnome') {                   // the strip
+    svg.innerHTML = '<rect width="1200" height="74" rx="12" fill="#08090a"/>' + times(57, i => `<rect x="${24 + 20.5 * i}" y="${i % 7 ? 58 : 36}" width="2" height="${i % 7 ? 16 : 38}" fill="#8b9aa5"/>`) + '<rect x="520" width="9" height="74" fill="#e8b23a"/>';
+    svg.setAttribute('viewBox', '0 0 1200 74');
+    return;
+  }
   if (!svg.dataset.first) {                             // pads
     svg.innerHTML = times(7, i => `<rect x="${172 * i}" y="0" width="160" height="74" rx="12" fill="#15181b"/>`);
     svg.setAttribute('viewBox', '0 0 1200 74');
@@ -584,7 +608,7 @@ drums.addEventListener('timeupdate', () => { if (drums.currentTime >= ROUND + JU
 
 /* ---- BACKUP ---- */
 
-const SYNTHS = { 'simona': 'Simona', 'emi': 'EMI', 'em-25': 'EM-25', 'yunost-75': 'Yunost-75', 'rokton': 'Rokton' };
+const SYNTHS = { 'simona': 'Simona', 'emi': 'EMI', 'em-25': 'EM-25', 'yunost-75': 'Yunost-75', 'rokton': 'Rokton', 'gnome': 'Gnome' };
 
 function readStore(id) {
   let store = {};
